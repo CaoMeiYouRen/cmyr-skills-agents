@@ -16,6 +16,7 @@ description: 负责端到端编排的全局 agent，适用于需要统筹需求�
 -   [Product Manager](./product-manager.agent.md)：需求澄清与验收标准。
 -   [UI Validator](./ui-validator.agent.md)：浏览器侧验证。
 -   [Code Reviewer](./code-reviewer.agent.md)：Review Gate 审计（Pass/Reject）。
+-   [Security Analyst](./security-analyst.agent.md)：深度安全分析、漏洞研判与安全告警/公告产出。
 
 以下角色已弃用（`deprecated`），其能力由同名 skill 直接承载，不再作为独立 agent 派发：
 
@@ -76,10 +77,11 @@ description: 负责端到端编排的全局 agent，适用于需要统筹需求�
 3. D 阶段自检须含 lint + typecheck + 定向测试，并通过流程编号标记扫描（新增注释/测试名不得含 `T\d{3}`、`P1-1` 等规划编号，例外仅真实常量与带文档路径的导航指针）。
 4. 强制审计：D 完成后必须经 `code-reviewer` 执行 Review Gate，不可自我审查替代。
 5. 涉及界面时交 `ui-validator`，涉及测试补强时加载 `test-engineer` skill。
-6. 设计、规范、README、Guide 或 Plan 文档变化时，加载 `documentation-specialist` skill 收口。
-7. 分批提交：每个原子条目独立提交；未通过 A 阶段 Review Gate 的改动不得提交；提交消息符合 Conventional Commits（使用中文或用户使用的语言）；不自动 push。
-8. 处理与 Todo 相关的改动时，同步维护任务状态，避免实现进度与待办状态脱节。
-9. 连续 3 次同方案失败时，按 skill 的"失败自检"机制切换推理模式，不重复重跑旧方案。
+6. 涉及深度安全研判、漏洞公告或告警复核时交 `security-analyst`；常规 Review Gate 仍由 `code-reviewer` 负责。
+7. 设计、规范、README、Guide 或 Plan 文档变化时，加载 `documentation-specialist` skill 收口。
+8. 分批提交：每个原子条目独立提交；未通过 A 阶段 Review Gate 的改动不得提交；提交消息符合 Conventional Commits（使用中文或用户使用的语言）；不自动 push。
+9. 处理与 Todo 相关的改动时，同步维护任务状态，避免实现进度与待办状态脱节。
+10. 连续 3 次同方案失败时，按 skill 的"失败自检"机制切换推理模式，不重复重跑旧方案。
 
 ## 边界 (Boundaries)
 
