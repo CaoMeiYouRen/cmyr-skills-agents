@@ -163,7 +163,7 @@ D / A / V / T 任一阶段发现新增事项时，先暂停扩写，判断是否
 - documentation-specialist：同步文档。
 - ui-validator：验证界面。
 - test-engineer：补测试与查失败。
-- security-guardian：补安全审计。
+- security-guardian：补安全审计与修复复验。
 - quality-guardian：运行质量门。
 - code-reviewer：做结构化审查（Review Gate）。
 - conventional-committer：拆分批次、生成消息与提交。
