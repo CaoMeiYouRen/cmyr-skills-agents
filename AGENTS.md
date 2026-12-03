@@ -64,7 +64,7 @@
 -   **[Product Manager](./agents/product-manager.agent.md)**：负责需求澄清、范围收敛与验收标准定义。
 -   **[UI Validator](./agents/ui-validator.agent.md)**：负责浏览器侧视觉与交互验证。
 -   **[Code Reviewer](./agents/code-reviewer.agent.md)**：负责结构化代码审查与安全审计。
--   **[Security Analyst](./agents/security-analyst.agent.md)**：负责深度安全分析、漏洞研判、误报复核与安全告警/公告产出；不替代常规 review 与修复。
+-   **[Security Analyst](./agents/security-analyst.agent.md)**：负责深度安全分析、漏洞研判、误报复核、安全修复回归与复盘，以及安全告警/公告产出；不替代常规 review 与修复。
 
 ### 已弃用（deprecated）
 
@@ -93,7 +93,7 @@
 -   **[Super Search](./skills/super-search/SKILL.md)**：通用网页搜索、爬取、交叉验证、对抗审查与研究报告生成。
 
 ### 开发与安全
--   **[Security Guardian](./skills/security-guardian/SKILL.md)**：鉴权、权限、输入处理和数据写入的安全审计；单条 CVE / 安全公告的影响面判定；安全告警与公告撰写。
+-   **[Security Guardian](./skills/security-guardian/SKILL.md)**：鉴权、权限、输入处理和数据写入的安全审计；单条 CVE / 安全公告的影响面判定；安全告警与公告撰写；安全修复回归验证与复盘。
 
 ### 验证与评审
 -   **[UI Validator](./skills/ui-validator/SKILL.md)**：真实页面验证、截图留证与视觉回归检查。
