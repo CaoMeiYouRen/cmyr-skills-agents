@@ -36,6 +36,8 @@
 - 门禁命令的选择逻辑：`skills/quality-guardian`
 - PDTFC 六阶段的步骤与交接协议：`skills/full-stack-master`
 - 单条 CVE / 安全公告的影响面判定：`skills/security-guardian` 的 `runtime-cve-impact-check`
+- 安全修复回归验证与复盘：`skills/security-guardian` 的 `security-fix-playbook`
+- 发布前安全门禁与豁免台账生命周期：本目录 [gates.md](./gates.md)（唯一政策源）
 - 提交消息格式与拆分粒度默认值：`skills/conventional-committer`（含 `commit-splitting`）
 
 具体命令、路径、豁免文件与项目实际阈值放项目 `AGENTS.md`；本目录给的是**可被项目覆盖的默认值**。

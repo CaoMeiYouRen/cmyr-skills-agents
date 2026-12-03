@@ -43,6 +43,8 @@
 - [ ] mock 一条 critical `dismissed` → **仍然阻断**。
 - [ ] mock 一条 high `dismissed` 登记 `false-positive`（reason 含原 dismiss 原因）→ 放行。
 - [ ] mock 台账缺复核条件 / Code Scanning 缺 `location` → 判失败。
+- [ ] mock 一条 `expiresAt` 已过期的豁免 → 重新阻断；删除条目后复跑通过。
+- [ ] mock 同一根因的多条告警只登记一条 → 其余未登记条目仍阻断。
 - [ ] mock 401 / 非数组 / 级别未知 → 判失败。
 - [ ] 预检发生在版本提升之前。
 - [ ] 报告含各严重级的 open / dismissed 计数与 stale 台账 warning。
