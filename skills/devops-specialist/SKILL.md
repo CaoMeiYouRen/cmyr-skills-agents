@@ -30,6 +30,7 @@ metadata:
 	- [ ] 4.2 需要生成物的项目（Nuxt / VitePress）先跑 prepare 再 typecheck（顺序与症状见 §4）。
 	- [ ] 4.3 workspace 新增运行时依赖时同步所有构建链的 `--filter`（原因与清单见 §5）。
 	- [ ] 4.4 交付时写出验证过的命令与回滚动作，而不是「已部署」。
+	- [ ] 4.5 安全修复发布后按「上游 release → 镜像构建/重建时间 → 容器实际运行 digest/版本」复核，并在容器内确认实际版本；见 [security-fix-playbook](../security-guardian/references/security-fix-playbook.md)。
 
 ## 参考文档
 
