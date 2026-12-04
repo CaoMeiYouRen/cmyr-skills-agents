@@ -75,7 +75,7 @@ metadata:
 
 ### V (Validate) — UI 验证
 
-- 涉及页面渲染、交互流程时，使用 [ui-validator](../ui-validator/SKILL.md) 的规范 / 静态 / 视觉三层门，覆盖主题、视口、语言与状态。
+- 涉及页面渲染、交互流程时，使用 [ui-validator](../ui-validator/SKILL.md) 的规范 / 静态 / 视觉三层门，覆盖主题、视口、语言与状态；findings 未 `verified` 不得标记关闭。
 - 无 UI 面影响时显式记录跳过原因，不默认省略。
 
 - **技能**：ui-validator
