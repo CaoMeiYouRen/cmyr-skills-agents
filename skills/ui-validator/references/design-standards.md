@@ -141,6 +141,7 @@
 | V2 | 计算样式 | 关键文本采集 `font-size` / `line-height` / `margin` / `padding` / `width` / `overflow` |
 | V3 | 截图 | 整页 + 关键区域；失败点必须有局部特写；命名可追溯到页面/视口/主题/语言 |
 | V4 | 运行证据 | 控制台无新增 error；a11y 快照/树可定位；交互有步骤与结果 |
+| V5 | 闭环证据 | 每条 finding 有 `open` / `fixed` / `verified` / `deferred`；`verified` 附 before/after；blocker 不得 `deferred` |
 
 ## 11. 默认阈值汇总
 

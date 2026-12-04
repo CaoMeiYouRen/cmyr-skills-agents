@@ -15,20 +15,25 @@
 - 本轮轮次: 第 N 轮
 - 覆盖矩阵: <主题 × 视口 × 语言 × 状态>
 - 未覆盖边界: <明确列出>
+- 证据留存: <审计摘要路径> / <原始截图与 JSON 路径>
+
+> `standard` 覆盖 `deep` 范围时，必须列出未覆盖矩阵，不得给全量 `Pass`。
 
 ## Findings
 
+> 状态：`open` / `fixed` / `verified` / `deferred`；`fixed` 只表示代码已改，`verified` 必须有 before/after 证据；blocker 不得 `deferred`。
+
 ### blocker
-| ID | 域 | 位置 | 期望 | 实际 | 证据 | 修复方向 |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| ID | 域 | 位置 | 期望 | 实际 | 证据 | 修复方向 | 状态 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 
 ### warning
-| ID | 域 | 位置 | 期望 | 实际 | 证据 | 修复方向 |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| ID | 域 | 位置 | 期望 | 实际 | 证据 | 修复方向 | 状态 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 
 ### suggest
-| ID | 域 | 位置 | 期望 | 实际 | 证据 | 修复方向 |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| ID | 域 | 位置 | 期望 | 实际 | 证据 | 修复方向 | 状态 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 
 ## 覆盖矩阵
 
@@ -41,6 +46,22 @@
 - a11y 快照:
 - 控制台:
 - 交互轨迹:
+
+## 闭环记录
+
+| Finding | 修复 commit | 复查矩阵 | before | after | 结论 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| UI-B01 | `abc1234` | 1440 light zh-CN | `.../before.png` | `.../after.png` | verified |
+
+> 修复后只复查该 finding 的修复点与受影响矩阵格；审计摘要与项目计划/todo 必须同步状态。
+
+## 组件库候选
+
+> 只登记组件契约级缺口；页面级排版 / 间距 / 文案问题不进此表。
+
+| 候选 | 组件 | 最小复现 | 期望 token / prop / 行为 | 命中项目 | 当前临时写法 | 建议 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| UI-L01 | `<Component>` | props / slots / 视口 / 主题 / 语言 | <token / prop / slot> | <项目 A / B> | <覆盖层 / 包装> | blocker / warning / suggest |
 
 ## 残余风险与 follow-up
 - <已登记但本轮不修的问题>
@@ -81,20 +102,21 @@
 - 本轮轮次: 第 1 轮
 - 覆盖矩阵: light/dark × 390/768/1440 × zh-CN/de-DE × 默认/空/错误
 - 未覆盖边界: 1920 宽屏、RTL
+- 证据留存: `docs/design/governance/2026-12-04-ui-audit.md` / `artifacts/ui-review/2026-12-04/`
 
 ## Findings
 
 ### blocker
-| ID | 域 | 位置 | 期望 | 实际 | 证据 | 修复方向 |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| UI-B01 | T10 | `.post-body` | 正文不截断 | 1440 下正文右侧被 `overflow: hidden` 裁切 | `artifacts/ui-review/.../1440-light-zh.png` | 移除文本容器 `overflow: hidden`，改 `overflow-wrap` |
-| UI-B02 | I2 | `.comment-form .submit` | de-DE 文案完整 | 按钮固定 96px，文案截断为 `Kommentar abs...` | `.../390-light-de.png` | 改 `min-width` + 允许换行 |
+| ID | 域 | 位置 | 期望 | 实际 | 证据 | 修复方向 | 状态 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| UI-B01 | T10 | `.post-body` | 正文不截断 | 1440 下正文右侧被 `overflow: hidden` 裁切 | `artifacts/ui-review/.../1440-light-zh.png` | 移除文本容器 `overflow: hidden`，改 `overflow-wrap` | open |
+| UI-B02 | I2 | `.comment-form .submit` | de-DE 文案完整 | 按钮固定 96px，文案截断为 `Kommentar abs...` | `.../390-light-de.png` | 改 `min-width` + 允许换行 | open |
 
 ### warning
-| ID | 域 | 位置 | 期望 | 实际 | 证据 | 修复方向 |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| UI-W01 | T2 | `.post-body p` | 行高 1.6–1.8 | 计算值 1.35 | `computed-styles.json` | 改 1.7 或项目 token |
-| UI-W02 | S2 | `.comment-list` | 条目间距 < 区块间距 | 条目间距 24px，区块间距 16px | 截图 | 调整间距刻度 |
+| ID | 域 | 位置 | 期望 | 实际 | 证据 | 修复方向 | 状态 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| UI-W01 | T2 | `.post-body p` | 行高 1.6–1.8 | 计算值 1.35 | `computed-styles.json` | 改 1.7 或项目 token | open |
+| UI-W02 | S2 | `.comment-list` | 条目间距 < 区块间距 | 条目间距 24px，区块间距 16px | 截图 | 调整间距刻度 | open |
 
 ## 覆盖矩阵
 
@@ -110,6 +132,18 @@
 - 控制台: 无新增 error
 - 交互轨迹: Tab 顺序、Esc 关闭、长文案切换
 
+## 闭环记录
+
+| Finding | 修复 commit | 复查矩阵 | before | after | 结论 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| UI-B01 | `abc1234` | 1440 light zh-CN | `.../before.png` | `.../after.png` | verified |
+
+## 组件库候选
+
+| 候选 | 组件 | 最小复现 | 期望 token / prop / 行为 | 命中项目 | 当前临时写法 | 建议 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| UI-L01 | `Password` | 390px + 登录页 | `--caomei-hit-target-min` 覆盖显隐按钮 | caomei-auth / dependfix | 项目覆盖层 | warning |
+
 ## 残余风险与 follow-up
 - 1920 宽屏未覆盖，下一轮补测。
 - 暗色 tint 对比度为 warning，已登记 follow-up。
@@ -121,5 +155,7 @@
 - “实际”写可验证的值/现象，不写“看起来不对”。
 - 证据写路径或命令，不写“已截图”。
 - 修复方向写可执行动作，不写“优化一下”。
+- 每条 finding 必须带状态；`verified` 必须有 before/after 证据，不能只写 commit。
 - `Pass` 也要写未覆盖边界与残余风险。
 - 不把 warning 写成“已通过”；不把 suggest 当 blocker。
+- 不把页面级排版 / 间距 / 文案问题写进“组件库候选”；候选必须有最小复现和 ≥1 个命中项目。

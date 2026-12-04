@@ -29,8 +29,9 @@ metadata:
     - [ ] 1.2 盘点设计 token、组件库、主题、语言、断点与既有视觉基线；项目有 `docs/standards/ui.md` 或 `docs/design/ui.md` 时先读。
     - [ ] 1.3 确认可访问的页面、组件演示路径或交互入口，避免重复拉起开发服务器。
 - [ ] Step 2: 选择 audit-depth ⚠️ REQUIRED
-    - [ ] 2.1 按改动影响面选择 `quick` / `standard` / `deep`，默认 `standard`；纯 token / 颜色改动可 `quick`，跨布局、排版、i18n 或路由改动必须 `deep`。
+    - [ ] 2.1 按改动影响面选择 `quick` / `standard` / `deep`，默认 `standard`；纯 token / 颜色改动可 `quick`，范围含排版、间距、布局、i18n、主题系统或跨路由时必须 `deep`。
     - [ ] 2.2 记录本轮覆盖矩阵与未覆盖边界；不得用“全量跑不起”作为跳过 blocker 的理由。
+    - [ ] 2.3 档位守卫：用 `standard` 覆盖 `deep` 范围时，必须在报告中列出未覆盖矩阵并按“未覆盖边界”处理，不得给全量 `Pass`；blocker 证据不得因降档缺失。
 - [ ] Step 3: 静态审查（代码） ⚠️ REQUIRED
     - [ ] 3.1 加载 `references/static-audit.md`，按域扫描模板、样式、i18n 与组件用法。
     - [ ] 3.2 每条候选问题给出 `file:line`、规则、风险与建议修复方向；区分“候选”与“已确认”。
@@ -40,14 +41,17 @@ metadata:
     - [ ] 4.2 对每个矩阵格采集截图、关键计算样式、a11y 快照与控制台错误；交互入口另做点击、键盘、滚动与缩放验证。
     - [ ] 4.3 逐项对照 `references/design-standards.md` 与 `references/component-contracts.md`，把候选问题升级为确认问题或排除。
 - [ ] Step 5: 汇总 findings
-    - [ ] 5.1 按 `references/report-template.md` 输出；每条 finding 带严重级别、位置、期望、实际、证据与修复方向。
+    - [ ] 5.1 按 `references/report-template.md` 输出；每条 finding 带严重级别、位置、期望、实际、证据、修复方向与状态（`open` / `fixed` / `verified` / `deferred`）。
     - [ ] 5.2 区分 blocker / warning / suggest；同一根因合并为一条，不按页面重复计数。
+    - [ ] 5.3 `fixed` 只表示代码已改；`verified` 必须附受影响矩阵的 before/after 证据；blocker 不得 `deferred`。
 - [ ] Step 6: 给出 Gate 结论 ⚠️ REQUIRED
     - [ ] 6.1 只有无 blocker、覆盖矩阵满足、证据可定位时才给 `Pass`；否则 `Reject` 并列出待补证据。
     - [ ] 6.2 明确未覆盖边界与残余风险；warning / suggest 转 follow-up，不静默忽略。
-- [ ] Step 7: 交接
+    - [ ] 6.3 存在 blocker 未 `verified`，或 warning 未 `verified` / `deferred` 未登记时，不得给 `Pass`。
+- [ ] Step 7: 闭环与交接
     - [ ] 7.1 把 findings 交给实现技能修复；修复后只复查对应 finding 与受影响矩阵格。
-    - [ ] 7.2 UI 质量证据交给 code-reviewer 作为 V3 证据；不替代 Review Gate。
+    - [ ] 7.2 更新审计摘要与项目计划/todo 的 finding 状态；未同步视为未闭环。
+    - [ ] 7.3 UI 质量证据交给 code-reviewer 作为 V3 证据；不替代 Review Gate。
 
 ## 重点检查（10 域）
 
@@ -63,6 +67,29 @@ metadata:
 8. **可访问性**：语义 HTML、键盘、焦点、aria、错误关联、颜色非唯一。
 9. **状态**：空/加载/错误/成功、骨架屏、重试、空表分页。
 10. **证据**：截图、计算样式、a11y 快照、控制台、复现条件。
+
+## 闭环协议（Closure）
+
+- 状态只有四种：`open` / `fixed` / `verified` / `deferred`。
+- `fixed` 只代表代码已改；`verified` 必须附受影响矩阵的 before/after 证据（截图、计算样式、a11y / console）。
+- 修复后只复查该 finding 的修复点与受影响矩阵格；不得用“全量重跑”替代定向复查，也不得只改代码不复查。
+- 审计关闭前更新审计摘要与项目计划/todo；未同步视为未闭环。
+- `deferred` 必须写原因、后续载体与复查条件；blocker 不得 `deferred`。
+
+## 证据留存
+
+- 原始截图 / 大 JSON 可放 gitignored 的 `artifacts/`；必须提交一份精简审计摘要（项目约定位置，如 `docs/design/governance/<date>-ui-audit.md`）。
+- 摘要至少含：结论、audit-depth、覆盖矩阵、finding 状态、关键计算值 / 对比度、证据路径、未覆盖边界、组件库候选。
+- 不得只把证据留在临时目录或会话里；跨 session / 他人要能按摘要复现。
+
+## 组件库候选
+
+同一组件缺口在 ≥2 个项目复现，或项目侧只能靠覆盖层绕过时，登记为上游候选：
+
+- 最小复现：props / slots / 视口 / 主题 / 语言。
+- 期望：token / prop / 插槽 / 行为。
+- 命中项目与页面、当前临时写法、迁移影响、建议优先级。
+- 页面级排版 / 间距 / 文案问题不得直接提给组件库；只有组件契约级缺口才进入候选。
 
 ## 本目录资源
 
@@ -80,15 +107,21 @@ metadata:
 - 把“像素没变”当成“设计合格”；视觉回归只查漂移，不查质量。
 - 用“看起来差不多”代替计算样式、对比度或截图证据。
 - 把主内容截断、横向溢出、焦点丢失、表单不可用降级为 suggest。
+- 把 `fixed` 当 `verified`；只改代码不复查，或只复查 happy path。
+- 只把证据留在临时目录 / 会话里，导致跨 session 无法复现。
+- 把页面级排版 / 间距 / 文案问题当成组件库缺口提给上游。
 - 在技能里硬编码某个项目的 token、断点或组件库；项目差异应走覆盖层。
 - 审查范围无限扩张到全站；只审本轮 diff 影响面，其余登记 follow-up。
 
 ## 交付前检查
 
-- [ ] 已声明 audit-depth 与覆盖矩阵。
+- [ ] 已声明 audit-depth 与覆盖矩阵；用 `standard` 覆盖 `deep` 范围时已列出未覆盖矩阵，未给全量 `Pass`。
 - [ ] 静态审查候选问题已逐条排除或升级，未直接当结论。
 - [ ] 视觉审查覆盖至少 light/dark 与目标视口；涉及 i18n 时覆盖长文案语言。
-- [ ] 每条 finding 有 `file:line` / 截图 / 计算样式 / a11y 证据。
+- [ ] 每条 finding 有 `file:line` / 截图 / 计算样式 / a11y 证据，并带状态。
+- [ ] `verified` 有 before/after 证据；blocker 没有 `deferred`。
+- [ ] 审计摘要已提交，项目计划/todo 已同步关闭状态。
+- [ ] 组件库候选只收组件契约级缺口，已写最小复现与命中项目。
 - [ ] Gate 结论为 `Pass` / `Reject`，并列出未覆盖边界与残余风险。
 - [ ] 未把项目特化阈值写进核心技能，已放项目覆盖层。
 - [ ] 未直接修改实现代码；修复交回实现技能。
