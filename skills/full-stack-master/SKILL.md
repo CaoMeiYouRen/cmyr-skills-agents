@@ -56,7 +56,7 @@ metadata:
 
 - 同一事项同一时点只保留一个实现主责。
 - 按方案映射把改动交给对应技能：实现用项目实际安装的实现技能，文档用 documentation-specialist。
-- 实现收尾须通过本地自检（lint + typecheck + 定向测试）。
+- 实现收尾须通过本地自检（lint + typecheck + 定向测试）；UI 改动先按 [ui-validator](../ui-validator/SKILL.md) 的静态审查清单自检。
 - 预计改动超出任务粒度约束（阈值以 code-reviewer 为唯一权威，项目可调整）时，先返回 P 拆分为多个原子条目，分批实现、分批审计、分批提交。
 - **范围闸门**：开发中发现新事项时按"迭代中途发现事项"处理，返回 P 重新分流，不静默扩写。
 
@@ -75,7 +75,7 @@ metadata:
 
 ### V (Validate) — UI 验证
 
-- 涉及页面渲染、交互流程时，使用 ui-validator 完成浏览器验证。
+- 涉及页面渲染、交互流程时，使用 [ui-validator](../ui-validator/SKILL.md) 的规范 / 静态 / 视觉三层门，覆盖主题、视口、语言与状态。
 - 无 UI 面影响时显式记录跳过原因，不默认省略。
 
 - **技能**：ui-validator

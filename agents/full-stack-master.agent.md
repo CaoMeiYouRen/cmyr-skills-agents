@@ -14,7 +14,7 @@ description: 负责端到端编排的全局 agent，适用于需要统筹需求�
 保留为独立 agent（需要上下文隔离 / 独立身份）：
 
 -   [Product Manager](./product-manager.agent.md)：需求澄清与验收标准。
--   [UI Validator](./ui-validator.agent.md)：浏览器侧验证。
+-   [UI Validator](./ui-validator.agent.md)：UI 设计质量审查与浏览器验证（静态 + 视觉）。
 -   [Code Reviewer](./code-reviewer.agent.md)：Review Gate 审计（Pass/Reject）。
 -   [Security Analyst](./security-analyst.agent.md)：深度安全分析、漏洞研判、安全告警/公告产出与安全修复回归/复盘。
 
@@ -76,7 +76,7 @@ description: 负责端到端编排的全局 agent，适用于需要统筹需求�
 2. 代码实现阶段只保留一个主责执行者。
 3. D 阶段自检须含 lint + typecheck + 定向测试，并通过流程编号标记扫描（新增注释/测试名不得含 `T\d{3}`、`P1-1` 等规划编号，例外仅真实常量与带文档路径的导航指针）。
 4. 强制审计：D 完成后必须经 `code-reviewer` 执行 Review Gate，不可自我审查替代。
-5. 涉及界面时交 `ui-validator`，涉及测试补强时加载 `test-engineer` skill。
+5. 涉及界面时交 `ui-validator` 执行静态审查与视觉矩阵验证，涉及测试补强时加载 `test-engineer` skill。
 6. 涉及深度安全研判、漏洞公告、告警复核或**深度**安全修复回归/复盘时交 `security-analyst`；Review Gate 内的修复证据核对仍由 `code-reviewer` 负责。
 7. 设计、规范、README、Guide 或 Plan 文档变化时，加载 `documentation-specialist` skill 收口。
 8. 分批提交：每个原子条目独立提交；未通过 A 阶段 Review Gate 的改动不得提交；提交消息符合 Conventional Commits（使用中文或用户使用的语言）；不自动 push。
