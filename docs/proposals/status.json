@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-05",
   "projects": [
     "dependfix",
     "momei",
@@ -351,6 +351,58 @@
           "status": "pending"
         },
         "momei": {
+          "status": "pending"
+        },
+        "caomei-auth": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "audit-cadence",
+      "title": "审计节奏与触发（安全 / UI）",
+      "file": "2026-12-05-audit-cadence.md",
+      "stage": "draft",
+      "affectedProjects": [
+        "dependfix",
+        "momei",
+        "caomei-ui",
+        "caomei-auth"
+      ],
+      "projects": {
+        "dependfix": {
+          "status": "pending"
+        },
+        "momei": {
+          "status": "pending"
+        },
+        "caomei-ui": {
+          "status": "pending"
+        },
+        "caomei-auth": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "global-skill-dedup",
+      "title": "全局技能去重（security-guardian / ui-validator）",
+      "file": "2026-12-05-global-skill-dedup.md",
+      "stage": "draft",
+      "affectedProjects": [
+        "dependfix",
+        "momei",
+        "caomei-ui",
+        "caomei-auth"
+      ],
+      "projects": {
+        "dependfix": {
+          "status": "pending"
+        },
+        "momei": {
+          "status": "pending"
+        },
+        "caomei-ui": {
           "status": "pending"
         },
         "caomei-auth": {
