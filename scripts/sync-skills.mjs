@@ -3,76 +3,101 @@
 /**
  * sync-skills.mjs
  *
- * 将项目 skills/ 目录下的技能增量同步到全局技能目录。
+ * 将本仓库 skills/ 目录下的技能增量同步到全局技能目录。
  * 只同步有更新（文件较新）或新增的技能，不删除目标目录中已有的其他文件。
  *
  * 用法：
- *   node scripts/sync-skills.mjs [--target <path>] [--dry-run] [--force]
+ *   node scripts/sync-skills.mjs [--target <path>]... [--all-targets] [--skill <name>]... [--dry-run] [--force]
  *
  * 参数：
- *   --target <path>   手动指定全局技能目录（覆盖自动发现）
+ *   --target <path>    手动指定全局技能目录，可重复；也支持逗号分隔
+ *   --all-targets      同步到所有已存在的全局技能目录
+ *   --skill <name>     只同步指定技能，可重复；也支持逗号分隔
  *   --dry-run          仅预览将要同步的内容，不实际复制
  *   --force            忽略时间比较，强制覆盖所有技能
  */
 
-import { readdirSync, statSync, existsSync, mkdirSync, cpSync } from 'node:fs'
+import { readdirSync, readFileSync, existsSync, mkdirSync, cpSync, rmSync } from 'node:fs'
 import { resolve, relative, join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { homedir } from 'node:os'
 
+// ── 全局目录候选 ──────────────────────────────────────
+
+export function getGlobalSkillDirs(home = homedir()) {
+    return [
+        { label: 'GitHub Copilot', path: join(home, '.copilot', 'skills') },
+        { label: 'Claude Code', path: join(home, '.claude', 'skills') },
+        { label: 'OpenCode', path: join(home, '.config', 'opencode', 'skills') },
+    ]
+}
+
+export function discoverGlobalDirs(home = homedir()) {
+    return getGlobalSkillDirs(home).filter((item) => existsSync(item.path))
+}
+
 // ── 参数解析 ──────────────────────────────────────────
 
-function parseArgs(args) {
-    const opts = { target: null, dryRun: false, force: false }
+export function parseArgs(args) {
+    const opts = { targets: [], allTargets: false, skills: [], dryRun: false, force: false }
     for (let i = 0; i < args.length; i++) {
         switch (args[i]) {
-            case '--target': case '-t': opts.target = args[++i]; break
-            case '--dry-run': case '-n': opts.dryRun = true; break
-            case '--force': case '-f': opts.force = true; break
-            case '--help': case '-h': printHelp(); process.exit(0)
+            case '--target':
+            case '-t':
+                opts.targets.push(...splitList(args[++i]))
+                break
+            case '--all-targets':
+                opts.allTargets = true
+                break
+            case '--skill':
+            case '-s':
+                opts.skills.push(...splitList(args[++i]))
+                break
+            case '--dry-run':
+            case '-n':
+                opts.dryRun = true
+                break
+            case '--force':
+            case '-f':
+                opts.force = true
+                break
+            case '--help':
+            case '-h':
+                printHelp()
+                process.exit(0)
         }
     }
     return opts
 }
 
+function splitList(value) {
+    if (!value) return []
+    return value
+        .split(',')
+        .map((item) => item.trim())
+        .filter(Boolean)
+}
+
 function printHelp() {
     console.log(`
-sync-skills.mjs — 增量同步项目技能到全局技能目录
+sync-skills.mjs — 增量同步本仓库技能到全局技能目录
 
 用法:
   node scripts/sync-skills.mjs [options]
 
 选项:
-  --target, -t <path>  手动指定目标目录（默认自动发现）
+  --target, -t <path>  手动指定目标目录，可重复或逗号分隔
+  --all-targets        同步到所有已存在的全局技能目录
+  --skill, -s <name>   只同步指定技能，可重复或逗号分隔
   --dry-run, -n        预览模式，不实际复制文件
   --force, -f          强制覆盖，忽略文件时间比较
   --help, -h           显示帮助信息
 
-自动发现顺序:
+全局目录候选:
   1. ~/.copilot/skills
   2. ~/.claude/skills
   3. ~/.config/opencode/skills
-  4. 若均不存在，提示用户通过 --target 指定
 `.trim())
-}
-
-// ── 自动发现目标目录 ──────────────────────────────────
-
-function discoverTargetDir() {
-    const home = homedir()
-    const candidates = [
-        join(home, '.copilot', 'skills'),
-        join(home, '.claude', 'skills'),
-        join(home, '.config', 'opencode', 'skills'),
-    ]
-
-    for (const dir of candidates) {
-        if (existsSync(dir)) {
-            return dir
-        }
-    }
-
-    return null
 }
 
 // ── 被忽略的目录 ──────────────────────────────────────
@@ -81,80 +106,119 @@ const IGNORED_DIRS = new Set(['research-output'])
 
 // ── 收集技能目录 ──────────────────────────────────────
 
-function collectSourceSkills(sourceDir) {
+export function collectSourceSkills(sourceDir, filter = []) {
     const entries = readdirSync(sourceDir, { withFileTypes: true })
-    return entries
-        .filter((e) => e.isDirectory() && !IGNORED_DIRS.has(e.name))
-        .map((e) => {
-            const skillDir = join(sourceDir, e.name)
+    const skills = entries
+        .filter((entry) => entry.isDirectory() && !IGNORED_DIRS.has(entry.name))
+        .map((entry) => {
+            const skillDir = join(sourceDir, entry.name)
             const skillMd = join(skillDir, 'SKILL.md')
             return {
-                name: e.name,
+                name: entry.name,
                 dir: skillDir,
                 hasSkillMd: existsSync(skillMd),
             }
         })
-        .filter((s) => s.hasSkillMd)
-}
+        .filter((skill) => skill.hasSkillMd)
 
-// ── 文件时间比较 ──────────────────────────────────────
+    if (filter.length === 0) {
+        return skills
+    }
 
-function collectFileTimestamps(dir) {
-    /** @type {Map<string, number>} */
-    const map = new Map()
-    walkDir(dir, (filePath) => {
-        const rel = relative(dir, filePath)
-        map.set(rel, statSync(filePath).mtimeMs)
+    const byName = new Map(skills.map((skill) => [skill.name, skill]))
+    return filter.map((name) => {
+        const skill = byName.get(name)
+        if (!skill) {
+            throw new Error(`技能不存在: ${name}`)
+        }
+        return skill
     })
-    return map
 }
 
-function walkDir(dir, callback) {
-    const entries = readdirSync(dir, { withFileTypes: true })
-    for (const entry of entries) {
+// ── 文件比较 ──────────────────────────────────────────
+
+export function listFiles(dir) {
+    const files = []
+    if (!existsSync(dir)) return files
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
         if (IGNORED_DIRS.has(entry.name)) continue
         const fullPath = join(dir, entry.name)
         if (entry.isDirectory()) {
-            walkDir(fullPath, callback)
-        } else {
-            callback(fullPath)
+            files.push(...listFiles(fullPath))
+        } else if (entry.isFile()) {
+            files.push(fullPath)
         }
     }
+    return files
+}
+
+export function diffSkillDirs(sourceDir, targetDir) {
+    if (!existsSync(targetDir)) {
+        return { status: 'missing', changedFiles: [] }
+    }
+
+    const sourceFiles = new Set(listFiles(sourceDir).map((file) => relative(sourceDir, file)))
+    const targetFiles = new Set(listFiles(targetDir).map((file) => relative(targetDir, file)))
+    const changedFiles = []
+
+    for (const relPath of sourceFiles) {
+        if (!targetFiles.has(relPath)) {
+            changedFiles.push({ path: relPath, reason: 'missing-file' })
+            continue
+        }
+        const sourceContent = readFileSync(join(sourceDir, relPath))
+        const targetContent = readFileSync(join(targetDir, relPath))
+        if (!sourceContent.equals(targetContent)) {
+            changedFiles.push({ path: relPath, reason: 'content-mismatch' })
+        }
+    }
+
+    for (const relPath of targetFiles) {
+        if (!sourceFiles.has(relPath)) {
+            changedFiles.push({ path: relPath, reason: 'extra-file' })
+        }
+    }
+
+    return changedFiles.length > 0
+        ? { status: 'outdated', changedFiles }
+        : { status: 'ok', changedFiles: [] }
 }
 
 // ── 技能需要同步? ─────────────────────────────────────
 
-function needsSync(sourceDir, targetDir, force) {
+export function needsSync(sourceDir, targetDir, force) {
     if (force) return { reason: 'forced' }
 
     if (!existsSync(targetDir)) {
         return { reason: 'new-skill' }
     }
 
-    const sourceTimes = collectFileTimestamps(sourceDir)
-    const targetTimes = collectFileTimestamps(targetDir)
-
-    const changedFiles = []
-
-    for (const [relPath, srcMtime] of sourceTimes) {
-        const tgtMtime = targetTimes.get(relPath)
-        if (tgtMtime === undefined) {
-            changedFiles.push({ path: relPath, reason: 'new-file' })
-        } else if (srcMtime > tgtMtime) {
-            changedFiles.push({ path: relPath, reason: 'newer' })
-        }
-    }
-
-    if (changedFiles.length > 0) {
-        return { reason: 'changed', changedFiles }
+    const diff = diffSkillDirs(sourceDir, targetDir)
+    if (diff.status === 'outdated') {
+        return { reason: 'changed', changedFiles: diff.changedFiles }
     }
 
     return null
 }
 
+// ── 清理目标中多余的技能文件 ──────────────────────────
+
+export function cleanExtraFiles(sourceDir, targetDir) {
+    const sourceFiles = new Set(listFiles(sourceDir).map((file) => relative(sourceDir, file)))
+    const extraFiles = listFiles(targetDir)
+        .map((file) => relative(targetDir, file))
+        .filter((relPath) => !sourceFiles.has(relPath))
+
+    for (const relPath of extraFiles) {
+        rmSync(join(targetDir, relPath), { force: true })
+    }
+
+    return extraFiles
+}
+
 // ── 同步单个技能 ──────────────────────────────────────
 
-function syncSkill(skillName, sourceDir, targetDir, opts) {
+export function syncSkill(skillName, sourceDir, targetDir, opts) {
     const result = needsSync(sourceDir, join(targetDir, skillName), opts.force)
 
     if (!result) {
@@ -174,90 +238,128 @@ function syncSkill(skillName, sourceDir, targetDir, opts) {
         const dest = join(targetDir, skillName)
         mkdirSync(dest, { recursive: true })
         cpSync(sourceDir, dest, { recursive: true, force: true })
+        if (opts.clean) {
+            cleanExtraFiles(sourceDir, dest)
+        }
         return { name: skillName, status: 'synced', reason: result.reason }
     } catch (err) {
         return { name: skillName, status: 'error', reason: err.message }
     }
 }
 
+// ── 目标目录解析 ──────────────────────────────────────
+
+export function resolveTargets(opts, home = homedir()) {
+    if (opts.targets.length > 0) {
+        return opts.targets.map((path) => ({ label: 'manual', path }))
+    }
+
+    const discovered = discoverGlobalDirs(home)
+    if (discovered.length === 0) {
+        return []
+    }
+
+    return opts.allTargets ? discovered : [discovered[0]]
+}
+
 // ── 入口 ──────────────────────────────────────────────
 
-function main() {
-    const opts = parseArgs(process.argv.slice(2))
+export function runSync({ args = process.argv.slice(2), sourceDir, home = homedir(), log = console.error } = {}) {
+    const opts = parseArgs(args)
 
-    // 确定来源目录
     const scriptDir = dirname(fileURLToPath(import.meta.url))
     const projectRoot = resolve(scriptDir, '..')
-    const sourceDir = join(projectRoot, 'skills')
+    const resolvedSourceDir = sourceDir || join(projectRoot, 'skills')
 
-    if (!existsSync(sourceDir)) {
-        console.error(`[sync-skills] Source directory not found: ${sourceDir}`)
-        process.exit(1)
+    if (!existsSync(resolvedSourceDir)) {
+        log(`[sync-skills] Source directory not found: ${resolvedSourceDir}`)
+        return { exitCode: 1, results: [] }
     }
 
-    // 确定目标目录
-    const targetDir = opts.target || discoverTargetDir()
-
-    if (!targetDir) {
-        console.error('[sync-skills] Could not auto-discover a global skills directory.')
-        console.error('[sync-skills] Please specify one with --target <path>.')
-        console.error('[sync-skills] Candidates checked: ~/.copilot/skills, ~/.claude/skills, ~/.config/opencode/skills')
-        process.exit(1)
+    const targets = resolveTargets(opts, home)
+    if (targets.length === 0) {
+        log('[sync-skills] Could not auto-discover a global skills directory.')
+        log('[sync-skills] Please specify one with --target <path>.')
+        log('[sync-skills] Candidates checked: ~/.copilot/skills, ~/.claude/skills, ~/.config/opencode/skills')
+        return { exitCode: 1, results: [] }
     }
 
-    if (!existsSync(targetDir)) {
-        console.error(`[sync-skills] Target directory does not exist: ${targetDir}`)
-        console.error('[sync-skills] Create it first or specify a different path with --target.')
-        process.exit(1)
+    const missingTargets = targets.filter((target) => !existsSync(target.path))
+    if (missingTargets.length > 0) {
+        for (const target of missingTargets) {
+            log(`[sync-skills] Target directory does not exist: ${target.path}`)
+        }
+        log('[sync-skills] Create it first or specify a different path with --target.')
+        return { exitCode: 1, results: [] }
     }
 
-    console.error(`[sync-skills] Source: ${sourceDir}`)
-    console.error(`[sync-skills] Target: ${targetDir}`)
-    if (opts.dryRun) console.error('[sync-skills] Mode: dry-run (preview only)')
-    if (opts.force) console.error('[sync-skills] Mode: force (ignore timestamps)')
-    console.error('')
+    let skills
+    try {
+        skills = collectSourceSkills(resolvedSourceDir, opts.skills)
+    } catch (error) {
+        log(`[sync-skills] ${error.message}`)
+        return { exitCode: 1, results: [] }
+    }
 
-    // 收集源技能
-    const skills = collectSourceSkills(sourceDir)
-    console.error(`[sync-skills] Found ${skills.length} skills in source\n`)
+    log(`[sync-skills] Source: ${resolvedSourceDir}`)
+    log(`[sync-skills] Targets: ${targets.map((target) => target.path).join(', ')}`)
+    if (opts.dryRun) log('[sync-skills] Mode: dry-run (preview only)')
+    if (opts.force) log('[sync-skills] Mode: force (ignore timestamps)')
+    log('')
 
-    // 逐技能同步
     const results = []
     let syncedCount = 0
     let skippedCount = 0
     let errorCount = 0
 
-    for (const skill of skills) {
-        const result = syncSkill(skill.name, skill.dir, targetDir, opts)
-        results.push(result)
+    for (const target of targets) {
+        log(`[sync-skills] → ${target.path}`)
+        for (const skill of skills) {
+            const result = syncSkill(skill.name, skill.dir, target.path, opts)
+            results.push({ target: target.path, ...result })
 
-        switch (result.status) {
-            case 'synced':
-                syncedCount++
-                console.error(`  ✓ ${skill.name} — ${result.reason}`)
-                break
-            case 'would-sync':
-                syncedCount++
-                console.error(`  ○ ${skill.name} — would sync (${result.reason})`)
-                if (result.changedFiles) {
-                    for (const f of result.changedFiles) {
-                        console.error(`      ${f.reason}: ${f.path}`)
+            switch (result.status) {
+                case 'synced':
+                    syncedCount++
+                    log(`  ✓ ${skill.name} — ${result.reason}`)
+                    break
+                case 'would-sync':
+                    syncedCount++
+                    log(`  ○ ${skill.name} — would sync (${result.reason})`)
+                    if (result.changedFiles) {
+                        for (const file of result.changedFiles) {
+                            log(`      ${file.reason}: ${file.path}`)
+                        }
                     }
-                }
-                break
-            case 'skipped':
-                skippedCount++
-                break
-            case 'error':
-                errorCount++
-                console.error(`  ✗ ${skill.name} — ERROR: ${result.reason}`)
-                break
+                    break
+                case 'skipped':
+                    skippedCount++
+                    break
+                case 'error':
+                    errorCount++
+                    log(`  ✗ ${skill.name} — ERROR: ${result.reason}`)
+                    break
+            }
         }
     }
 
-    console.error(`\n[sync-skills] Done: ${syncedCount} synced/would-sync, ${skippedCount} skipped, ${errorCount} errors`)
+    log(`\n[sync-skills] Done: ${syncedCount} synced/would-sync, ${skippedCount} skipped, ${errorCount} errors`)
 
-    if (errorCount > 0) process.exitCode = 1
+    return { exitCode: errorCount > 0 ? 1 : 0, results }
 }
 
-main()
+function isExecutedDirectly(metaUrl) {
+    if (!process.argv[1]) {
+        return false
+    }
+    return pathResolve(process.argv[1]) === fileURLToPath(metaUrl)
+}
+
+function pathResolve(value) {
+    return resolve(value)
+}
+
+if (isExecutedDirectly(import.meta.url)) {
+    const { exitCode } = runSync()
+    if (exitCode !== 0) process.exitCode = exitCode
+}
