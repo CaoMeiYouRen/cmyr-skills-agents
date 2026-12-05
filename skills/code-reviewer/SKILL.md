@@ -52,6 +52,7 @@ metadata:
     - [ ] 5.6 必查项（所有深度均适用）：规范单点声明（审查治理定义时检查是否重复抄写权威文档完整条款，应一行链接引用）；供应链信任边界（新依赖/MCP/外部 skill 引入时检查来源验证与版本钉定）；流程编号标记（新增注释与测试名不得含规划/任务/审计编号如 `T405`、`P1-1`，例外仅真实常量与带文档路径的导航指针）。
     - [ ] 5.7 优先寻找会阻塞放行的问题，而不是按文件顺序复述 diff。
     - [ ] 5.8 UI 改动：按 [ui-validator](../ui-validator/SKILL.md) 的 `references/static-audit.md` 核对静态候选，按 `references/visual-matrix.md` 核对 V3 视觉证据；判据不在本技能重复。没有 V3 证据、blocker 未 `verified`，或 warning 以 `fixed` 冒充关闭时判 `Reject`。
+    - [ ] 5.9 安全敏感改动：触及登录、会话、权限、输入校验、数据写入、密钥或外部请求，或出现 Dependabot / Code Scanning / 安全公告时，核对 [security-guardian](../security-guardian/SKILL.md) 的专项审计证据；缺失时判 `Reject`。审计等级、周期与发版门禁以 [audit-cadence](../../standards/audit-cadence.md) 为准。
 - [ ] Step 6: 判定严重级别 ⚠️ REQUIRED
     - [ ] 6.1 blocker：明显 correctness bug、安全漏洞、关键验证缺失、与规范冲突、会阻塞提交。
     - [ ] 6.2 warning：较高回归风险、测试覆盖不足、结构边界模糊或证据不完整。
@@ -230,6 +231,8 @@ metadata:
 - 超过轮次预算仍不进入改进协议，无限续审。
 - 复发类问题只给当轮改法，不给出防复发载体（治理脚本 / 测试 / 规范必查项）。
 - 配置类改动按 `quick` 放行，或用分区 / 拆分规避任务粒度阈值。
+- 安全敏感改动只跑 lint / 测试，不做 security-guardian 专项审计。
+- 有安全告警只修依赖，不做专项研判与复验。
 
 ## 交付前检查
 
@@ -245,6 +248,8 @@ metadata:
 - [ ] 每个阻塞问题都说明了风险和修复方向。
 - [ ] 已覆盖正确性、安全、架构、性能和测试风险。
 - [ ] 如果审查了技能文件，已按 skill-creator 规范补充设计审查。
+- [ ] 安全敏感改动已核对 security-guardian 专项审计证据；有安全告警时同样。
+- [ ] 发版前 UI / 安全审计证据已按 `standards/audit-cadence.md` 检查。
 - [ ] 未经用户确认，不包含自动实施修改。
 
 ## 维护者参考

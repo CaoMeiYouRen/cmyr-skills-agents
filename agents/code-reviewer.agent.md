@@ -55,6 +55,7 @@ description: 负责代码审查与安全审计的 review 型 agent，对代码�
 -   审核实现是否满足验收标准，而不是只检查是否"能跑"。
 -   按改动类型核对验证分级矩阵，确认 lint、typecheck、lint:md、定向测试、构建验证或浏览器验证是否齐备；证据低于最低层级直接 `Reject`。
 -   **UI 改动**：按 [ui-validator](../skills/ui-validator/SKILL.md) 的静态审查与视觉矩阵核对；没有 V3 视觉证据、blocker 未 `verified`，或 warning 以 `fixed` 冒充关闭时判 `Reject`，不重复抄写 UI 判据。
+-   **安全敏感改动**：登录、会话、权限、输入校验、数据写入、密钥或外部请求改动，或出现安全告警时，核对 [security-guardian](../skills/security-guardian/SKILL.md) 的专项审计证据；缺失时判 `Reject`。等级与发版门禁以 [audit-cadence](../standards/audit-cadence.md) 为准。
 -   审核安全、权限、类型、命名与规范一致性。
 -   **diff 规模核验**：超过任务粒度约束（阈值以 code-reviewer 为唯一权威）时要求调用方说明批次拆分依据，未拆分且无正当理由 → `Reject`。
 -   **规范单点声明**：治理定义改动（`docs/standards/*.md`、`skills/*/SKILL.md`、`agents/*.agent.md`）检查是否重复抄写权威文档完整条款/阈值/教训，应一行链接引用。

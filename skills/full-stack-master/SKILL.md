@@ -70,12 +70,14 @@ metadata:
 - **审计调用要点**：审计 prompt 必须携带 `audit-depth` 声明（+ 理由）、变更文件清单、已验证证据摘要、本轮轮次与范围；未声明时按 code-reviewer 的防御默认执行。
 - **复审**：第 2+ 轮只移交上轮问题编号对应的修复 diff；第 3 轮未过时按 code-reviewer 的改进协议处理，不原样续审。
 - 发现 blocker 退回 D 或回流 P，不携带未关闭 blocker 进入后续阶段。
+- **安全专项**：改动触及登录、会话、权限、输入校验、数据写入、密钥或外部请求，或出现 Dependabot / Code Scanning / 安全公告时，必须加载 security-guardian 做专项审计；证据缺失不得放行。等级与触发见 [audit-cadence](../../standards/audit-cadence.md)。
 
 - **技能**：quality-guardian、code-reviewer、security-guardian
 
 ### V (Validate) — UI 验证
 
 - 涉及页面渲染、交互流程时，使用 [ui-validator](../ui-validator/SKILL.md) 的规范 / 静态 / 视觉三层门，覆盖主题、视口、语言与状态；findings 未 `verified` 不得标记关闭。
+- 每个页面 / 组件新建或修改后至少一次专项 UI 审计；每次发版前至少一次 UI 审计。等级、深度与触发见 [audit-cadence](../../standards/audit-cadence.md)。
 - 无 UI 面影响时显式记录跳过原因，不默认省略。
 
 - **技能**：ui-validator
@@ -92,6 +94,7 @@ metadata:
 - 更新任务状态，按需同步相关文档。
 - 需要提交时，先按 conventional-committer 的 `references/commit-splitting.md` 规划批次，再由它生成并执行提交。
 - 每个原子条目独立提交；A 阶段未放行的改动不得提交。
+- 如本次包含发版，确认 UI 审计与安全专项审计证据已齐备；未完成不得发布。
 - 不自动 push。
 
 - **技能**：documentation-specialist、conventional-committer

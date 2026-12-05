@@ -22,6 +22,15 @@ metadata:
 | 静态审查 | 代码里有没有高风险写法？ | `references/static-audit.md` 的候选 findings（`file:line`） |
 | 视觉审查 | 真实浏览器里是否成立？ | `references/visual-matrix.md` 的截图、计算样式、a11y 快照、控制台 |
 
+## 审计节奏与触发
+
+- 审计等级、默认周期、发版门禁与项目声明以 [audit-cadence](../../standards/audit-cadence.md) 为**唯一权威**；本技能不重复周期数值。
+- 每次审计前先读项目 `AGENTS.md` 的「审计策略」；前端项目默认 `normal`，重要项目按 `weekly`。
+- 发版前至少一次 UI 审计；每个页面 / 组件的新建或修改完成后至少一次专项 UI 审计。
+- 专项深度按改动面选择：单组件 / 局部样式 `quick`；页面 / 表单 / 表格 / 响应式 `standard`；排版 / 布局 / i18n / 主题 / 跨路由 `deep`。
+- 纯视觉回归（`toHaveScreenshot`）只证明“没漂移”，不算 UI 审计。
+- 项目覆盖写入 `.ai/overrides/skills/ui-validator.md`：等级、发版门禁、矩阵、命令、证据路径、组件库。
+
 ## 工作流
 
 - [ ] Step 1: 建立审查上下文 ⚠️ REQUIRED
@@ -110,11 +119,15 @@ metadata:
 - 把 `fixed` 当 `verified`；只改代码不复查，或只复查 happy path。
 - 只把证据留在临时目录 / 会话里，导致跨 session 无法复现。
 - 把页面级排版 / 间距 / 文案问题当成组件库缺口提给上游。
+- 发版前只看视觉回归，不做 UI 审计；或把“每个页面/组件”都跑成 `deep`，导致审计被跳过。
+- 项目自认为“普通”就跳过周期 UI 审计。
 - 在技能里硬编码某个项目的 token、断点或组件库；项目差异应走覆盖层。
 - 审查范围无限扩张到全站；只审本轮 diff 影响面，其余登记 follow-up。
 
 ## 交付前检查
 
+- [ ] 已确认项目审计等级、发版门禁与触发条件（见 `standards/audit-cadence.md`）。
+- [ ] 页面 / 组件变更已做专项审计；发版前至少一次 UI 审计。
 - [ ] 已声明 audit-depth 与覆盖矩阵；用 `standard` 覆盖 `deep` 范围时已列出未覆盖矩阵，未给全量 `Pass`。
 - [ ] 静态审查候选问题已逐条排除或升级，未直接当结论。
 - [ ] 视觉审查覆盖至少 light/dark 与目标视口；涉及 i18n 时覆盖长文案语言。
