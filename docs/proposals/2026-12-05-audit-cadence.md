@@ -1,8 +1,9 @@
 # 提案：审计节奏与触发（安全 / UI）
 
 > 能力：—（审计政策，试点后再评估登记 capability）
-> 发起：2026-12-05 ｜ 状态：草案（未通知；正式发布前需用户确认）
-> 审查：待独立复核（作者自检完成；blocker 0 / warning 0 / suggest 0）
+> 发起：2026-12-05 ｜ 状态：已通知（逐项目结论见文末生成块，数据源 [status.json](./status.json)）
+> 审查：2026-12-05 通过（作者自检 + 用户审阅；blocker 0 / warning 0 / suggest 0）
+> 通知：2026-12-05 已提交 dependfix [#304](https://github.com/dependfix/dependfix/issues/304)、momei [#1143](https://github.com/CaoMeiYouRen/momei/issues/1143)、caomei-ui [#113](https://github.com/CaoMeiYouRen/caomei-ui/issues/113)、caomei-auth [#779](https://github.com/CaoMeiYouRen/caomei-auth/issues/779)
 > 影响项目：dependfix / momei / caomei-ui / caomei-auth
 
 ## 1 变更摘要

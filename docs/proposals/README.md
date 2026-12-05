@@ -86,8 +86,8 @@ node scripts/scan-proposal-issues.mjs --strict
 | [规划文档模型 v1（粒度 / 进度 / 归档）](./2026-11-20-planning-doc-model.md) | — | 已通知 | 待研判 · [#269](https://github.com/dependfix/dependfix/issues/269) | 待研判 · [#1071](https://github.com/CaoMeiYouRen/momei/issues/1071) | 待研判 · [#71](https://github.com/CaoMeiYouRen/caomei-ui/issues/71) | 待研判 · [#745](https://github.com/CaoMeiYouRen/caomei-auth/issues/745) |
 | [破坏性提交人工审查](./2026-11-21-breaking-change-human-review.md) | — | 已通知 | 待研判 · [#270](https://github.com/dependfix/dependfix/issues/270) | 待研判 · [#1072](https://github.com/CaoMeiYouRen/momei/issues/1072) | 待研判 · [#73](https://github.com/CaoMeiYouRen/caomei-ui/issues/73) | 待研判 · [#746](https://github.com/CaoMeiYouRen/caomei-auth/issues/746) |
 | [Backlog 优先级双轴评分（重要度 × 紧急度）](./2026-11-25-backlog-priority-dual-axis.md) | — | 已通知 | 待研判 · [#284](https://github.com/dependfix/dependfix/issues/284) | 待研判 · [#1098](https://github.com/CaoMeiYouRen/momei/issues/1098) | — | 待研判 · [#747](https://github.com/CaoMeiYouRen/caomei-auth/issues/747) |
-| [审计节奏与触发（安全 / UI）](./2026-12-05-audit-cadence.md) | — | 草案 | 待研判 | 待研判 | 待研判 | 待研判 |
-| [全局技能去重（security-guardian / ui-validator）](./2026-12-05-global-skill-dedup.md) | — | 草案 | 待研判 | 待研判 | 待研判 | 待研判 |
+| [审计节奏与触发（安全 / UI）](./2026-12-05-audit-cadence.md) | — | 已通知 | 待研判 · [#304](https://github.com/dependfix/dependfix/issues/304) | 待研判 · [#1143](https://github.com/CaoMeiYouRen/momei/issues/1143) | 待研判 · [#113](https://github.com/CaoMeiYouRen/caomei-ui/issues/113) | 待研判 · [#779](https://github.com/CaoMeiYouRen/caomei-auth/issues/779) |
+| [全局技能去重（security-guardian / ui-validator）](./2026-12-05-global-skill-dedup.md) | — | 已通知 | 待研判 · [#305](https://github.com/dependfix/dependfix/issues/305) | 待研判 · [#1144](https://github.com/CaoMeiYouRen/momei/issues/1144) | 待研判 · [#114](https://github.com/CaoMeiYouRen/caomei-ui/issues/114) | 待研判 · [#780](https://github.com/CaoMeiYouRen/caomei-auth/issues/780) |
 
 > 多仓库提案按项目列出 issue；有 issue 的以 GitHub 为准，本地批次以 `status.json` 的项目记录为准。
 

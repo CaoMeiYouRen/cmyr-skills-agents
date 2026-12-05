@@ -362,13 +362,33 @@
       "id": "audit-cadence",
       "title": "审计节奏与触发（安全 / UI）",
       "file": "2026-12-05-audit-cadence.md",
-      "stage": "draft",
+      "stage": "notified",
+      "notifiedAt": "2026-12-05",
+      "notifiedVia": "issue",
       "affectedProjects": [
         "dependfix",
         "momei",
         "caomei-ui",
         "caomei-auth"
       ],
+      "issues": {
+        "dependfix": {
+          "id": "#304",
+          "url": "https://github.com/dependfix/dependfix/issues/304"
+        },
+        "momei": {
+          "id": "#1143",
+          "url": "https://github.com/CaoMeiYouRen/momei/issues/1143"
+        },
+        "caomei-ui": {
+          "id": "#113",
+          "url": "https://github.com/CaoMeiYouRen/caomei-ui/issues/113"
+        },
+        "caomei-auth": {
+          "id": "#779",
+          "url": "https://github.com/CaoMeiYouRen/caomei-auth/issues/779"
+        }
+      },
       "projects": {
         "dependfix": {
           "status": "pending"
@@ -388,13 +408,33 @@
       "id": "global-skill-dedup",
       "title": "全局技能去重（security-guardian / ui-validator）",
       "file": "2026-12-05-global-skill-dedup.md",
-      "stage": "draft",
+      "stage": "notified",
+      "notifiedAt": "2026-12-05",
+      "notifiedVia": "issue",
       "affectedProjects": [
         "dependfix",
         "momei",
         "caomei-ui",
         "caomei-auth"
       ],
+      "issues": {
+        "dependfix": {
+          "id": "#305",
+          "url": "https://github.com/dependfix/dependfix/issues/305"
+        },
+        "momei": {
+          "id": "#1144",
+          "url": "https://github.com/CaoMeiYouRen/momei/issues/1144"
+        },
+        "caomei-ui": {
+          "id": "#114",
+          "url": "https://github.com/CaoMeiYouRen/caomei-ui/issues/114"
+        },
+        "caomei-auth": {
+          "id": "#780",
+          "url": "https://github.com/CaoMeiYouRen/caomei-auth/issues/780"
+        }
+      },
       "projects": {
         "dependfix": {
           "status": "pending"
