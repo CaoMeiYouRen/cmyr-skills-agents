@@ -204,6 +204,8 @@
 - **存在性判据**：每个技能 / agent 必须能回答"什么条件下应删除或合并"。存在理由消失（场景不再存在，或能力已被模型、自动化门禁覆盖）即进入弃用，不以"以后可能用得上"长期保留。
 - **项目配置外置**：能力定义只保留通用默认；项目特有的阈值、路径、门禁、输出格式写入项目 `AGENTS.md`（数据多时由它一行链到 `docs/standards/*`），能力定义以锚点引用，不硬编码、不双写。优先级为「技能默认 < 项目覆盖 < 会话覆盖」。
 - **项目覆盖层**：通用能力只在 `cmyr-skills-agents` 维护；对单个能力的行为差异写入项目 `.ai/overrides/skills/<name>.md` 或 `.ai/overrides/agents/<name>.md`。存在覆盖文件时先加载并合并，冲突以覆盖文件为准。覆盖文件只写差异，不抄写核心已有条款；跨能力的全局参数写项目 `AGENTS.md`，项目规范写 `docs/standards/*`。
+- **全局技能去重**：`security-guardian`、`ui-validator` 等 canonical 技能只在上游维护并安装到全局；项目不 vendor 同名技能，只保留 `.ai/overrides/skills/<name>.md`。项目启动 / CI 先检查全局技能，缺失时提示安装。
+- **审计节奏**：安全 / UI 审计的等级、周期、触发与发版门禁以 `CaoMeiYouRen/cmyr-skills-agents` 的 `standards/audit-cadence.md` 为准；项目在 `AGENTS.md` 声明 `tier` / `externalExposure` / 周期 / 证据路径，`important` 由用户确认。
 - **弃用生命周期**：能力存在理由消失时进入 `deprecated`（保留文件、移出索引与分发清单），写清替代方案与移除条件，不以"以后可能用得上"长期保留。
 - **上游反馈**：通用改进向 `CaoMeiYouRen/cmyr-skills-agents` 提 issue，由上游更新 canonical 定义；项目侧不在 fork 正文里长期保留通用改动。
 

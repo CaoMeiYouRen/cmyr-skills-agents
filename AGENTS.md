@@ -46,6 +46,8 @@
 -   **存在性判据原则**：每个技能/agent 都要能回答"什么条件下应删除或合并"。存在理由消失（场景不再存在，或能力已被模型、自动化门禁覆盖）即进入弃用，不以"以后可能用得上"长期保留。
 -   **项目配置外置原则**：技能只保留通用默认；项目特有的阈值、路径、门禁、输出格式写入项目 `AGENTS.md`（数据多时由它一行链到 `docs/standards/*`），技能以锚点引用，不硬编码、不双写。优先级为「技能默认 < 项目覆盖 < 会话覆盖」。
 -   **项目覆盖层原则**：通用能力只在本仓库维护；对单个能力的行为差异写入项目 `.ai/overrides/skills/<name>.md` 或 `.ai/overrides/agents/<name>.md`，只写差异、不抄核心条款。跨能力全局参数写项目 `AGENTS.md`，项目规范写 `docs/standards/*`。约定见 [project-overlay.md](./skills/skill-creator/references/project-overlay.md)。
+-   **全局技能去重原则**：`security-guardian`、`ui-validator` 等 canonical 技能只在本仓库维护并安装到全局；项目不得在 `.github/skills/` 等位置 vendor 同名技能，只保留 `.ai/overrides/skills/<name>.md` 的差异配置。项目启动 / CI 先检查全局技能，缺失时提示从本仓库安装，授权后执行 `node scripts/sync-skills.mjs --skill <name>` 或 `npx skills add`。
+-   **审计节奏原则**：安全与 UI 审计的等级、周期、触发条件、发版门禁与证据要求以 [audit-cadence](./standards/audit-cadence.md) 为唯一权威；项目在 `AGENTS.md` 声明 `tier` / `externalExposure` / 周期 / 证据路径，`important` 由用户确认。
 -   **上游反馈原则**：下游项目发现通用改进时向本仓库提 issue，由上游更新 canonical 定义；不在下游 fork 中长期保留通用改动。
 -   **弃用生命周期**：能力存在理由消失（不再需要独立载体、已被模型或自动化覆盖）时进入 `deprecated`——保留文件、移出索引与分发清单，写明替代方案与移除条件，见 `manifest.json` 的 `deprecated` 字段。
 
@@ -93,10 +95,10 @@
 -   **[Super Search](./skills/super-search/SKILL.md)**：通用网页搜索、爬取、交叉验证、对抗审查与研究报告生成。
 
 ### 开发与安全
--   **[Security Guardian](./skills/security-guardian/SKILL.md)**：鉴权、权限、输入处理和数据写入的安全审计；单条 CVE / 安全公告的影响面判定；安全告警与公告撰写；安全修复回归验证与复盘。
+-   **[Security Guardian](./skills/security-guardian/SKILL.md)**：鉴权、权限、输入处理和数据写入的安全审计；按 [audit-cadence](./standards/audit-cadence.md) 执行定期 / 变更 / 告警 / 外部暴露审计；单条 CVE / 安全公告的影响面判定；安全告警与公告撰写；安全修复回归验证与复盘。
 
 ### 验证与评审
--   **[UI Validator](./skills/ui-validator/SKILL.md)**：UI 设计规范、代码级静态审查、真实页面截图与视觉矩阵验证。
+-   **[UI Validator](./skills/ui-validator/SKILL.md)**：UI 设计规范、代码级静态审查、真实页面截图与视觉矩阵验证；按 [audit-cadence](./standards/audit-cadence.md) 执行发版前与页面 / 组件变更审计。
 -   **[Test Engineer](./skills/test-engineer/SKILL.md)**：测试设计、补齐与运行。
 -   **[Quality Guardian](./skills/quality-guardian/SKILL.md)**：lint、测试等质量门执行与结果判断。
 -   **[Code Reviewer](./skills/code-reviewer/SKILL.md)**：结构化代码审查与技能设计审查。
@@ -122,6 +124,7 @@
 
 ## 规范与参考
 -   [规范上游 standards](./standards/README.md)：事实源与冲突顺序、角色矩阵与阶段去重、门禁与证据、任务开局检查、外部技能准入、经验沉淀。项目按骨架填充正文，同一规则只写一次。
+-   [审计节奏 audit-cadence](./standards/audit-cadence.md)：安全 / UI 审计等级、周期、触发条件、项目声明与闭环；`security-guardian` 与 `ui-validator` 共同引用。
 -   [能力台账 capabilities](./capabilities/README.md)：登记能力类型、权威实现、采纳标记与项目参数，用 `scripts/check-capabilities.mjs` 扫描落地状态。
 -   [改动提案 proposals](./docs/proposals/README.md)：面向下游项目的提案（只提案，不直接修改下游）。
 -   [下游项目迁移参考方案](./docs/downstream-migration.md)：把项目内 fork 的能力迁移到「核心 + 覆盖层」，提高跨项目复用率。

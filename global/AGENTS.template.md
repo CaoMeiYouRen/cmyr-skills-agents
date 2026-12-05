@@ -187,6 +187,21 @@
 - diff 规模阈值 = 8 文件 / 500 行
 -->
 
+### 审计策略
+
+> 政策源：`CaoMeiYouRen/cmyr-skills-agents` 的 `standards/audit-cadence.md`。项目只填参数，不重抄周期规则。
+> `security-guardian` 与 `ui-validator` 使用全局技能；项目不 vendor 同名技能，只写 `.ai/overrides/skills/<name>.md`。
+
+| 项 | 值 |
+| :--- | :--- |
+| tier | <!-- important / normal --> |
+| externalExposure | <!-- none / internal / public-web / public-api / other --> |
+| securityCadence | <!-- weekly / monthly --> |
+| uiCadence | <!-- weekly / monthly / weekly + release / monthly + release --> |
+| lastAudit / nextAudit | <!-- YYYY-MM-DD / YYYY-MM-DD --> |
+| confirmedBy / confirmedAt | <!-- owner / YYYY-MM-DD --> |
+| evidencePath | <!-- docs/reports/audit/ --> |
+
 ---
 
 ## 参考

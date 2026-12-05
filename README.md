@@ -88,6 +88,25 @@ npx skills add ./cmyr-skills-agents
 npx skills add ./cmyr-skills-agents --skill code-reviewer
 ```
 
+### 全局技能与项目覆盖（推荐）
+
+`security-guardian`、`ui-validator` 等 canonical 技能应安装到全局，项目不再 vendor 同名技能，只保留 `.ai/overrides/skills/<name>.md` 的项目差异。
+
+```sh
+# 同步指定技能到所有已存在的全局目录
+node scripts/sync-skills.mjs --skill security-guardian,ui-validator --all-targets
+
+# 检查全局副本是否存在、是否与仓库一致
+node scripts/check-global-skills.mjs --skill security-guardian,ui-validator
+
+# 用户授权后，缺失或过期时直接安装/覆盖
+node scripts/check-global-skills.mjs --skill security-guardian,ui-validator --install
+```
+
+全局目录候选：`~/.copilot/skills`、`~/.claude/skills`、`~/.config/opencode/skills`。
+
+项目侧审计等级、周期与触发条件见 [审计节奏](./standards/audit-cadence.md)。
+
 ### 常用维护命令
 
 ```sh
