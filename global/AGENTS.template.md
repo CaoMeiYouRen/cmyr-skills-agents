@@ -42,6 +42,7 @@
 ### 后端
 
 - **API 框架**：纯 API 优先 Hono；全栈项目优先 Nuxt Server Routes；NestJS 仅维护既有项目与模板，不作为新项目首选，选用时按 NestJS 对应规范执行。
+- **HTTP 方法**：CRUD 使用 `GET` / `POST` / `PUT` / `DELETE`，不使用 `PATCH` 等其他方法。
 - **数据校验**：优先 Zod。
 - **ORM**：优先 TypeORM（NestJS 用 `@nestjs/typeorm`）；Prisma 仅在已有项目或明确需要时使用。
 - **数据库**：默认 SQLite（better-sqlite3，便于自部署）；建议支持 PostgreSQL / MySQL，MongoDB 可选。
