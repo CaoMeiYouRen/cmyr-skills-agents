@@ -38,6 +38,7 @@
 - **构建工具**：优先 Vite。
 - **组合式工具**：优先 VueUse。
 - **日期处理**：优先 dayjs。
+- **UI 验证**：可见 UI 改动须按 `ui-validator` 做真实浏览器验证；纯视觉回归不替代设计审计。
 
 ### 后端
 
@@ -54,6 +55,7 @@
 - **部署**：优先 Vercel / Cloudflare Serverless，兼容传统 VPS。
 - **CI/CD**：优先 GitHub Actions。
 - **镜像发布**：默认推送到 <!-- 项目填充：指定镜像仓库，如 docker.io + ghcr.io -->；默认构建 linux/amd64 + linux/arm64 多架构镜像。
+- **多架构构建**：amd64 / arm64 分别用原生 runner 构建并 push-by-digest，再合并 manifest list，不用 QEMU；镜像 workflow 加 paths 过滤。
 
 ### 包管理与构建
 
@@ -87,6 +89,8 @@
 | 类型检查 | tsc --noEmit | 零 error |
 | 单元测试 | vitest / jest | 全部通过 |
 | 构建 | 项目构建命令 | 无报错 |
+| 审查门禁 | code-reviewer | 所有改动收尾须 Pass，自检不替代审查 |
+| 发布门禁 | CI + 安全告警 | CI 全绿，critical / high 清零或留可审计豁免 |
 
 > ESLint / stylelint / commitlint 统一复用 eslint-config-cmyr、stylelint-config-cmyr、commitlint-config-cmyr，不在项目内另写规则副本。
 
@@ -121,6 +125,11 @@
 - **提交粒度**：每个提交对应一个逻辑变更，避免"大杂烩"提交。
 - **分支策略**：<!-- 项目填充：指定分支策略，如 Git Flow / GitHub Flow / Trunk Based -->。
 
+### GitHub 规范
+
+- **Issue 与来源**：外部 issue / PR 默认只做调研与只读审查，不合并；进入候选池或代提上游 issue 须经用户授权并写明依据。
+- **Dependabot 分组**：只按直接 / peer 依赖关系分组，不按版本级别；大版本升级无法一次通过时保留 draft 跟踪。
+
 ---
 
 ## 安全准则
@@ -141,6 +150,12 @@
 - 修改现有代码前，先理解其上下文和设计意图。
 - 优先复用项目中已有的工具函数和模式，不引入重复实现。
 - 新增依赖前，确认项目中没有功能相近的已有依赖。
+
+### 文档与规划
+
+- **AGENTS.md 权威**：本文件是唯一权威事实源；`CLAUDE.md`、`.github/copilot-instructions.md` 等只写平台适配，不重复规则。
+- **AGENTS.md 变更**：修改前须取得用户明确授权，未经授权的格式化与措辞调整也不做。
+- **需求准入**：新需求先评估并登记候选池，未经用户明确授权不得进入当前阶段或扩大范围。
 
 ### 沟通方式
 

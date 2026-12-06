@@ -51,6 +51,7 @@
 - **组合式工具**：优先 VueUse。
 - **日期处理**：优先 dayjs。
 - **视觉识别**：需要视觉识别能力（看图问答 / OCR / 文档解析）时，优先使用当前模型自身的视觉识别能力；仅当模型不支持视觉识别时，才使用 vision-augment 技能或 vision-augment MCP 作为补充。
+- **UI 验证**：可见 UI 改动须按 `ui-validator` 做真实浏览器验证；纯视觉回归不替代设计审计。
 
 ### 后端
 
@@ -68,6 +69,7 @@
 - **部署**：优先 Vercel / Cloudflare Serverless，兼容传统 VPS。
 - **CI/CD**：优先 GitHub Actions。
 - **镜像发布**：默认推送到 docker.io + ghcr.io，可选 registry.cn-hangzhou.aliyuncs.com（阿里云）；默认构建 linux/amd64 + linux/arm64 多架构镜像。
+- **多架构构建**：amd64 / arm64 分别用原生 runner 构建并 push-by-digest，再合并 manifest list，不用 QEMU；镜像 workflow 加 paths 过滤。
 
 ### 包管理与构建
 
@@ -115,6 +117,8 @@
 - **单元测试**：全部通过。
 - **构建**：无报错；库/CLI 发布前对实际产物运行冒烟。
 - **共享配置**：ESLint / stylelint / commitlint 统一复用 eslint-config-cmyr、stylelint-config-cmyr、commitlint-config-cmyr，不在项目内另写规则副本。
+- **审查门禁**：所有改动收尾须经 `code-reviewer` skill 审查并 Pass；未 Pass 不得提交或发布，自检不替代审查。
+- **发布门禁**：CI 未全绿不触发发布；发布前处理完 critical / high 安全告警，豁免须可审计并写明复核条件。
 
 ---
 
@@ -158,6 +162,8 @@
 - **Actions 版本钉定**：使用前到 releases 页实时核验并钉版本号（如 `@v7`、`@v4.7.0`），不使用 `@master` / `@main` / 分支引用。
 - **依赖告警**：仓库启用 `dependabot.yml`；需要自动修复时使用 dependfix。
 - **Dependabot label**：label 需手动创建（如 Mergify 依赖的 `dependencies`）。
+- **Issue 与来源**：外部 issue / PR 默认只做调研与只读审查，不合并；进入候选池或代提上游 issue 须经用户授权并写明依据。
+- **Dependabot 分组**：只按直接 / peer 依赖关系分组，不按版本级别；大版本升级无法一次通过时保留 draft 跟踪。
 
 ---
 
@@ -186,6 +192,12 @@
 - 修改现有代码前，先理解其上下文和设计意图。
 - 优先复用项目中已有的工具函数和模式，不引入重复实现。
 - 新增依赖前，确认项目中没有功能相近的已有依赖。
+
+### 文档与规划
+
+- **AGENTS.md 权威**：项目 `AGENTS.md` 是唯一权威事实源；`CLAUDE.md`、`.github/copilot-instructions.md` 等只写平台适配，不重复规则。
+- **AGENTS.md 变更**：修改 `AGENTS.md` 前须取得用户明确授权，未经授权的格式化与措辞调整也不做。
+- **需求准入**：新需求先评估并登记候选池，未经用户明确授权不得进入当前阶段或扩大范围。
 
 ### 方案建议
 
