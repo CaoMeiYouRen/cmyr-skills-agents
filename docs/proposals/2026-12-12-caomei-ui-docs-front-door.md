@@ -1,8 +1,9 @@
 # 提案：组件库文档前门与组件页合同（caomei-ui 试点）
 
 > 能力：—（文档前门模型，试点后再评估登记 capability）
-> 发起：2026-12-12 ｜ 状态：草案（逐项目结论见文末生成块，数据源 [status.json](./status.json)）
-> 审查：2026-12-12 独立复核第二轮通过（blocker 0 / warning 1 / suggest 3）；通知待用户授权
+> 发起：2026-12-12 ｜ 状态：已通知（caomei-ui [#123](https://github.com/CaoMeiYouRen/caomei-ui/issues/123)；逐项目结论见文末生成块）
+> 审查：2026-12-12 独立复核第二轮通过（blocker 0 / warning 1 / suggest 3）
+> 通知：2026-12-12 caomei-ui [#123](https://github.com/CaoMeiYouRen/caomei-ui/issues/123)
 > 影响项目：caomei-ui
 
 ## 1 变更摘要
@@ -283,6 +284,7 @@ P2 同时调整 `docs:check:line-count`：README warning 140 / error 180；getti
 - 独立复核第二轮：通过（blocker 0 / warning 1 / suggest 3）
 - 第二轮修订：W1 写明读数快照 `eea11d8f` 并补 en-US examples 命令；S1 回滚恢复整个 `LINE_COUNT_TARGETS`；S2 统一 icons 能力说明页口径；S3 明确 140 是目标 / warning 线、180 是 error 硬上限
 - 复审：第二轮通过
+- 通知：2026-12-12 caomei-ui [#123](https://github.com/CaoMeiYouRen/caomei-ui/issues/123) 已创建；issue 正文含提案链接与 commit `8a6a363`
 - 单一目的：通过。只解决“前门与组件页一致性”，不混入组件实现、发布或规划模型改动。
 - 无重复：通过。同目录已有 `2026-12-12-human-readable-docs.md`（dependfix 试点），与本提案共用“两个平面 / 页面合同”模型；本提案只覆盖 caomei-ui 组件库文档与组件页合同，与 dependfix #331 并行、不合并。已对比 `capabilities/registry.json` 与 caomei-ui 现有 `docs/standards/documentation.md`，无同题能力。
 - 证据可复现：已修订。§2.5 补 docs / components / guide / standards / plan 行数、i18n 页数、示例数、README 第 51 行长度与 line-count 阈值命令；示例数统一为快照 `eea11d8f` 下的 315 个 `<demo>` 引用 / 320 个中文示例 / 620 个中英示例。

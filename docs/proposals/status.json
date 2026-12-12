@@ -34,10 +34,18 @@
       "id": "caomei-ui-docs-front-door",
       "title": "组件库文档前门与组件页合同（caomei-ui 试点）",
       "file": "2026-12-12-caomei-ui-docs-front-door.md",
-      "stage": "draft",
+      "stage": "notified",
+      "notifiedAt": "2026-12-12",
+      "notifiedVia": "issue",
       "affectedProjects": [
         "caomei-ui"
       ],
+      "issues": {
+        "caomei-ui": {
+          "id": "#123",
+          "url": "https://github.com/CaoMeiYouRen/caomei-ui/issues/123"
+        }
+      },
       "projects": {
         "caomei-ui": {
           "status": "pending"
