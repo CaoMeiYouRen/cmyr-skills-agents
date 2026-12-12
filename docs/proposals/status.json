@@ -64,10 +64,18 @@
       "id": "momei-docs-front-door",
       "title": "应用文档前门与开发者文档分层（momei 试点）",
       "file": "2026-12-13-momei-docs-front-door.md",
-      "stage": "draft",
+      "stage": "notified",
+      "notifiedAt": "2026-12-13",
+      "notifiedVia": "issue",
       "affectedProjects": [
         "momei"
       ],
+      "issues": {
+        "momei": {
+          "id": "#1178",
+          "url": "https://github.com/CaoMeiYouRen/momei/issues/1178"
+        }
+      },
       "projects": {
         "momei": {
           "status": "pending"

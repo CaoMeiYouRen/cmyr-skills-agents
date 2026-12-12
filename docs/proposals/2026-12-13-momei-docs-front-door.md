@@ -1,8 +1,9 @@
 # 提案：应用文档前门与开发者文档分层（momei 试点）
 
 > 能力：—（应用文档前门模型，试点后再评估登记 capability）
-> 发起：2026-12-13 ｜ 状态：草案（逐项目结论见文末生成块，数据源 [status.json](./status.json)）
+> 发起：2026-12-13 ｜ 状态：已通知（momei [#1178](https://github.com/CaoMeiYouRen/momei/issues/1178)；逐项目结论见文末生成块）
 > 审查：2026-12-13 独立复核第二轮通过（blocker 0 / warning 2 / suggest 3；warning 理由：镜像计数笔误、§3.6 门禁范围概括与条文不一致）
+> 通知：2026-12-13 momei [#1178](https://github.com/CaoMeiYouRen/momei/issues/1178)
 > 影响项目：momei
 
 ## 1 变更摘要
@@ -256,6 +257,7 @@ Top tasks 先覆盖 5 个：部署、配置、写文章/发布、AI 翻译、从
 - 独立复核第二轮：通过（blocker 0 / warning 2 / suggest 3）
 - 第二轮修订：W2-1 改为“4 个镜像（连同 README.md 共 5 个 target）”；W2-2 收窄门禁概括为行数 / 首个代码块 / 内部卡片 / 入口存在性 / 禁用词；S1 注明 `README_TARGETS` 需拆成逐文件阈值；S2 其他 locale 统一到 P2；S3 补“以改动前为基线”的负向条件
 - 复审：第二轮通过
+- 通知：2026-12-13 momei [#1178](https://github.com/CaoMeiYouRen/momei/issues/1178) 已创建；issue 正文含提案链接与 commit `a0a3ddc`
 - 单一目的：通过。只解决“应用文档前门与开发者文档分层”，不混入运行时、部署或数据库改动。
 - 无重复：通过。已对比 `docs/proposals/`、`capabilities/registry.json` 与 momei 现有 `docs/standards/documentation.md`；与 dependfix / caomei-ui 的文档提案共用模型但项目不同、不合并。
 - 证据可复现：已修订。§2.5 补 plan / reports / standards 行数与 guide 三篇行数命令；§2.3 补 `legal-templates.md`；读数统一标 2026-12-13。
