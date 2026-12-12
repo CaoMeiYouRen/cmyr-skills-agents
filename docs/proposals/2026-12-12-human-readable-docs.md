@@ -1,8 +1,9 @@
 # 提案：人类可读文档分层与页面合同（dependfix 试点）
 
 > 能力：—（文档模型，试点后再评估登记 capability）
-> 发起：2026-12-12 ｜ 状态：草案（逐项目结论见文末生成块，数据源 [status.json](./status.json)）
-> 审查：2026-12-12 独立复核第四轮通过（blocker 0 / warning 3 / suggest 2）；通知待用户授权
+> 发起：2026-12-12 ｜ 状态：已通知（dependfix [#331](https://github.com/dependfix/dependfix/issues/331)；逐项目结论见文末生成块）
+> 审查：2026-12-12 独立复核第四轮通过（blocker 0 / warning 3 / suggest 2）
+> 通知：2026-12-12 dependfix [#331](https://github.com/dependfix/dependfix/issues/331)
 > 影响项目：dependfix
 
 ## 1 变更摘要
@@ -282,6 +283,7 @@ quick start 80 行是建议值；项目在研判中可改，改了写入结论�
 - 第三轮修订：B-3 回滚验证按 P0 / P1 与 P2 分别写 diff 范围；W-1 fixture 占位；W-2 导航标“目标态”；W-3 首页 mock 标“目标态”；W-4 死链验证改为 `check:docs` + 路由探测；W-5 同步回滚自检；W-6 通知前回填 commit
 - 独立复核第四轮：通过（blocker 0 / warning 3 / suggest 2）
 - 复审结论：通过，可进入用户授权通知；通知前同步审查记录（本轮已完成）与 issue 正文 commit（提交后回填），fixture URL 在 P1 执行前由项目补齐
+- 通知：2026-12-12 dependfix [#331](https://github.com/dependfix/dependfix/issues/331) 已创建；issue 正文含提案链接与 commit `6f2ff6d`
 - 单一目的：通过。只解决“人类文档入口与页面合同”，不混入代码、发布或规划模型改动。
 - 无重复：通过。已对比 `docs/proposals/`、`capabilities/registry.json` 与 dependfix 现有 `docs/standards/documentation.md`，无同题提案或能力。
 - 证据可复现：已修订。§2.5 补 docs / design / plan 行数、guide 篇数、AC / T 基线、首页卡片数、侧栏项、英文页数；500 行口径按文档原表更正；API v1 计数统一为 9 文件 / 15 处。

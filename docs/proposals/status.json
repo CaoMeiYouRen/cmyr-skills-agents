@@ -12,10 +12,18 @@
       "id": "human-readable-docs",
       "title": "人类可读文档分层与页面合同（dependfix 试点）",
       "file": "2026-12-12-human-readable-docs.md",
-      "stage": "draft",
+      "stage": "notified",
+      "notifiedAt": "2026-12-12",
+      "notifiedVia": "issue",
       "affectedProjects": [
         "dependfix"
       ],
+      "issues": {
+        "dependfix": {
+          "id": "#331",
+          "url": "https://github.com/dependfix/dependfix/issues/331"
+        }
+      },
       "projects": {
         "dependfix": {
           "status": "pending"
