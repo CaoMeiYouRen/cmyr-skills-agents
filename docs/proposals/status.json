@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-12",
+  "updatedAt": "2026-12-13",
   "projects": [
     "dependfix",
     "momei",
@@ -38,9 +38,10 @@
       "id": "caomei-ui-docs-front-door",
       "title": "组件库文档前门与组件页合同（caomei-ui 试点）",
       "file": "2026-12-12-caomei-ui-docs-front-door.md",
-      "stage": "notified",
+      "stage": "concluded",
       "notifiedAt": "2026-12-12",
       "notifiedVia": "issue",
+      "concludedAt": "2026-12-12",
       "affectedProjects": [
         "caomei-ui"
       ],
@@ -52,7 +53,10 @@
       },
       "projects": {
         "caomei-ui": {
-          "status": "pending"
+          "status": "adopted",
+          "basis": "issue",
+          "decidedAt": "2026-12-12",
+          "note": "Phase 64 完成 P0 / P1 并接入 P2 门禁：README 198→123 行、首页 34→69 行、getting-started 99→89 行、顶部导航 6→5 项 + 版本；新增安装与依赖 / 主题定制；指南侧栏拆为开始 / 使用 / 开发；组件总览增加常用组件与选型表；cell-group 补 ComponentApi；组件页 API / 基础用法 / demo 105/105；check:front-door / check:component-pages 接入 docs:check；line-count 收紧为 README 140/180、getting-started 100/140、首页 80/120。P2 可跳过项未做：105 页矩阵文件、editLink / llms.txt、搜索零结果巡检。落地差异：首页第三条路径为主题定制而非迁移，主题入口仍指 /design/theming；mobile-readiness 仍在指南使用组。Phase 64 归档见 docs/design/governance/2026-12-13-phase64-archive.md。"
         }
       }
     },

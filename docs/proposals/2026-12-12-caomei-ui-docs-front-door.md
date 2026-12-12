@@ -1,9 +1,10 @@
 # 提案：组件库文档前门与组件页合同（caomei-ui 试点）
 
 > 能力：—（文档前门模型，试点后再评估登记 capability）
-> 发起：2026-12-12 ｜ 状态：已通知（caomei-ui [#123](https://github.com/CaoMeiYouRen/caomei-ui/issues/123)；逐项目结论见文末生成块）
+> 发起：2026-12-12 ｜ 状态：已结案（caomei-ui 已采纳；逐项目结论见文末生成块）
 > 审查：2026-12-12 独立复核第二轮通过（blocker 0 / warning 1 / suggest 3）
 > 通知：2026-12-12 caomei-ui [#123](https://github.com/CaoMeiYouRen/caomei-ui/issues/123)
+> 结论：2026-12-12 caomei-ui 关闭 #123；P0 / P1 完成，P2 门禁落地；P2 可跳过项未做。
 > 影响项目：caomei-ui
 
 ## 1 变更摘要
@@ -285,6 +286,7 @@ P2 同时调整 `docs:check:line-count`：README warning 140 / error 180；getti
 - 第二轮修订：W1 写明读数快照 `eea11d8f` 并补 en-US examples 命令；S1 回滚恢复整个 `LINE_COUNT_TARGETS`；S2 统一 icons 能力说明页口径；S3 明确 140 是目标 / warning 线、180 是 error 硬上限
 - 复审：第二轮通过
 - 通知：2026-12-12 caomei-ui [#123](https://github.com/CaoMeiYouRen/caomei-ui/issues/123) 已创建；issue 正文含提案链接与 commit `8a6a363`
+- 项目结论：2026-12-12 caomei-ui 关闭 #123，结论为已采纳。Phase 64 完成 P0 / P1 并接入 P2 门禁：README 198→123 行、首页 34→69 行、getting-started 99→89 行、顶部导航 6→5 项 + 版本；新增安装与依赖 / 主题定制；组件页 API / 基础用法 / demo 105/105；`check:front-door` / `check:component-pages` 接入 `docs:check`；line-count 收紧。P2 可跳过项未做：105 页矩阵文件、`editLink` / `llms.txt`、搜索零结果巡检。落地差异见 §9。
 - 单一目的：通过。只解决“前门与组件页一致性”，不混入组件实现、发布或规划模型改动。
 - 无重复：通过。同目录已有 `2026-12-12-human-readable-docs.md`（dependfix 试点），与本提案共用“两个平面 / 页面合同”模型；本提案只覆盖 caomei-ui 组件库文档与组件页合同，与 dependfix #331 并行、不合并。已对比 `capabilities/registry.json` 与 caomei-ui 现有 `docs/standards/documentation.md`，无同题能力。
 - 证据可复现：已修订。§2.5 补 docs / components / guide / standards / plan 行数、i18n 页数、示例数、README 第 51 行长度与 line-count 阈值命令；示例数统一为快照 `eea11d8f` 下的 315 个 `<demo>` 引用 / 320 个中文示例 / 620 个中英示例。
@@ -295,6 +297,12 @@ P2 同时调整 `docs:check:line-count`：README warning 140 / error 180；getti
 - 正文自包含：通过。issue 正文可只带 §1–§7 与提案链接；提交后由 issue 正文引用文件 URL + commit。
 - 易变信息标日期：通过。体量与检查读数标 2026-12-12，并注明快照 `eea11d8f`；当前 HEAD 新增示例时按快照口径复算。
 
+## 9 复盘（caomei-ui 试点）
+
+- **P2 矩阵可被门禁替代**：caomei-ui 没有另出 105 页矩阵文件，而由 `check:component-pages` 输出合同面状态；后续组件库提案可直接把“矩阵”写成门禁输出，减少一份易腐文档。
+- **首页第三条路径由项目选择**：实际落地为“主题定制”而非“从 PrimeVue 迁移”；`guide/theming` 已建，但首页与 getting-started 仍链 `/design/theming`。这是后续小项，不影响提案结案；未来提案可把“首页必含链接”写成 gate 的显式配置，而不是固定某一个页面。
+- **提案与门禁要对齐**：本提案 §3.6 曾要求首页出现 `/components/showcase` 与 `/guide/primevue-migration`，实际 `check:front-door` 只强制安装 / 组件预览 / 无内部入口。后续提案若把某条验收写进门禁，应在提案里直接引用门禁脚本名，避免“提案写了、门禁没查”的漂移。
+
 <!-- proposal-status:start -->
 ## 项目研判结论（自动生成）
 
@@ -302,5 +310,7 @@ P2 同时调整 `docs:check:line-count`：README warning 140 / error 180；getti
 
 | 项目 | 结论 | 日期 | 依据 |
 | :--- | :--- | :--- | :--- |
-| caomei-ui | 待研判 | — | — |
+| caomei-ui | 已采纳 | 2026-12-12 | issue 回复 |
+
+- **caomei-ui**：Phase 64 完成 P0 / P1 并接入 P2 门禁：README 198→123 行、首页 34→69 行、getting-started 99→89 行、顶部导航 6→5 项 + 版本；新增安装与依赖 / 主题定制；指南侧栏拆为开始 / 使用 / 开发；组件总览增加常用组件与选型表；cell-group 补 ComponentApi；组件页 API / 基础用法 / demo 105/105；check:front-door / check:component-pages 接入 docs:check；line-count 收紧为 README 140/180、getting-started 100/140、首页 80/120。P2 可跳过项未做：105 页矩阵文件、editLink / llms.txt、搜索零结果巡检。落地差异：首页第三条路径为主题定制而非迁移，主题入口仍指 /design/theming；mobile-readiness 仍在指南使用组。Phase 64 归档见 docs/design/governance/2026-12-13-phase64-archive.md。
 <!-- proposal-status:end -->
