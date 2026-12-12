@@ -61,6 +61,20 @@
       }
     },
     {
+      "id": "momei-docs-front-door",
+      "title": "应用文档前门与开发者文档分层（momei 试点）",
+      "file": "2026-12-13-momei-docs-front-door.md",
+      "stage": "draft",
+      "affectedProjects": [
+        "momei"
+      ],
+      "projects": {
+        "momei": {
+          "status": "pending"
+        }
+      }
+    },
+    {
       "id": "task-start-ci-receipt",
       "title": "任务开局 CI 回执检查",
       "file": "2026-11-02-task-start-ci-receipt.md",
