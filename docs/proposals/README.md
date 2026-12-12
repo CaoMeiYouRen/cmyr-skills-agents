@@ -78,7 +78,7 @@ node scripts/scan-proposal-issues.mjs --strict
 
 | 提案 | 能力 | 阶段 | dependfix | momei | caomei-ui | caomei-auth |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| [人类可读文档分层与页面合同（dependfix 试点）](./2026-12-12-human-readable-docs.md) | — | 已通知 | 待研判 · [#331](https://github.com/dependfix/dependfix/issues/331) | — | — | — |
+| [人类可读文档分层与页面合同（dependfix 试点）](./2026-12-12-human-readable-docs.md) | — | 已结案 | 延后 · [#331](https://github.com/dependfix/dependfix/issues/331) | — | — | — |
 | [组件库文档前门与组件页合同（caomei-ui 试点）](./2026-12-12-caomei-ui-docs-front-door.md) | — | 已通知 | — | — | 待研判 · [#123](https://github.com/CaoMeiYouRen/caomei-ui/issues/123) | — |
 | [任务开局 CI 回执检查](./2026-11-02-task-start-ci-receipt.md) | `task-start-ci-receipt` | 已通知 | 已采纳 | 已采纳 | 已采纳 | 待研判 |
 | [发布前安全告警门禁](./2026-11-02-release-security-gate.md) | `release-security-gate` | 已结案 | 已采纳 | 已采纳 | 已采纳 | 已采纳 |

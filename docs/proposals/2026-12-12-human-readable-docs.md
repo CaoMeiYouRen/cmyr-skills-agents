@@ -1,9 +1,10 @@
 # 提案：人类可读文档分层与页面合同（dependfix 试点）
 
 > 能力：—（文档模型，试点后再评估登记 capability）
-> 发起：2026-12-12 ｜ 状态：已通知（dependfix [#331](https://github.com/dependfix/dependfix/issues/331)；逐项目结论见文末生成块）
+> 发起：2026-12-12 ｜ 状态：已结案（dependfix 延后；逐项目结论见文末生成块）
 > 审查：2026-12-12 独立复核第四轮通过（blocker 0 / warning 3 / suggest 2）
 > 通知：2026-12-12 dependfix [#331](https://github.com/dependfix/dependfix/issues/331)
+> 结论：2026-12-12 dependfix 研判为延后，登记 backlog P2；等 M79 归档后决定是否上收。
 > 影响项目：dependfix
 
 ## 1 变更摘要
@@ -284,6 +285,7 @@ quick start 80 行是建议值；项目在研判中可改，改了写入结论�
 - 独立复核第四轮：通过（blocker 0 / warning 3 / suggest 2）
 - 复审结论：通过，可进入用户授权通知；通知前同步审查记录（本轮已完成）与 issue 正文 commit（提交后回填），fixture URL 在 P1 执行前由项目补齐
 - 通知：2026-12-12 dependfix [#331](https://github.com/dependfix/dependfix/issues/331) 已创建；issue 正文含提案链接与 commit `6f2ff6d`
+- 项目结论：2026-12-12 dependfix 延后（deferred）。接受两平面，但不做物理双树：内部文档保持公开，P0 移出一级导航，P2 加 `/project` 入口；P0 调整为 3 改 + 4 新（CLI / GitHub Action / 平台 / 沙箱），quick-start 预算 100 行，en quick-start 同批重写；门禁收窄为用户面 `M` / `AC` / `T` + 6 个无歧义黑话；API v1 实测 10 文件 / 16 处；`ignoreDeadLinks:false` 实测 116 条断链（95 源码指针 + 21 en-US 跨 locale），不直接关闭。已登记 backlog P2，commit `92f84049`（本地未推送），等 M79 归档后决定是否上收。详见 [comment 7648978163](https://github.com/dependfix/dependfix/issues/331#issuecomment-7648978163)。
 - 单一目的：通过。只解决“人类文档入口与页面合同”，不混入代码、发布或规划模型改动。
 - 无重复：通过。已对比 `docs/proposals/`、`capabilities/registry.json` 与 dependfix 现有 `docs/standards/documentation.md`，无同题提案或能力。
 - 证据可复现：已修订。§2.5 补 docs / design / plan 行数、guide 篇数、AC / T 基线、首页卡片数、侧栏项、英文页数；500 行口径按文档原表更正；API v1 计数统一为 9 文件 / 15 处。
@@ -301,5 +303,7 @@ quick start 80 行是建议值；项目在研判中可改，改了写入结论�
 
 | 项目 | 结论 | 日期 | 依据 |
 | :--- | :--- | :--- | :--- |
-| dependfix | 待研判 | — | — |
+| dependfix | 延后 | 2026-12-12 | issue 回复 |
+
+- **dependfix**：接受两平面，但不做物理双树：内部文档保持公开，P0 移出一级导航，P2 加 /project 入口；P0 调整为 3 改 + 4 新（CLI / GitHub Action / 平台 / 沙箱），quick-start 预算 100 行，en quick-start 同批重写；门禁收窄为用户面 M / AC / T + 6 个无歧义黑话；API v1 实测 10 文件 / 16 处；ignoreDeadLinks:false 实测 116 条断链（95 源码指针 + 21 en-US 跨 locale），不直接关闭。已登记 backlog P2，commit 92f84049（本地未推送），等 M79 归档后决定是否上收。issue comment 7648978163。
 <!-- proposal-status:end -->
