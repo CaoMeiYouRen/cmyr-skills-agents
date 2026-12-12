@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-05",
+  "updatedAt": "2026-12-12",
   "projects": [
     "dependfix",
     "momei",
@@ -8,6 +8,20 @@
     "caomei-auth"
   ],
   "proposals": [
+    {
+      "id": "human-readable-docs",
+      "title": "人类可读文档分层与页面合同（dependfix 试点）",
+      "file": "2026-12-12-human-readable-docs.md",
+      "stage": "draft",
+      "affectedProjects": [
+        "dependfix"
+      ],
+      "projects": {
+        "dependfix": {
+          "status": "pending"
+        }
+      }
+    },
     {
       "id": "task-start-ci-receipt",
       "title": "任务开局 CI 回执检查",
