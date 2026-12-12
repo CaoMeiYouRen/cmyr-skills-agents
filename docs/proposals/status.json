@@ -31,6 +31,20 @@
       }
     },
     {
+      "id": "caomei-ui-docs-front-door",
+      "title": "组件库文档前门与组件页合同（caomei-ui 试点）",
+      "file": "2026-12-12-caomei-ui-docs-front-door.md",
+      "stage": "draft",
+      "affectedProjects": [
+        "caomei-ui"
+      ],
+      "projects": {
+        "caomei-ui": {
+          "status": "pending"
+        }
+      }
+    },
+    {
       "id": "task-start-ci-receipt",
       "title": "任务开局 CI 回执检查",
       "file": "2026-11-02-task-start-ci-receipt.md",
