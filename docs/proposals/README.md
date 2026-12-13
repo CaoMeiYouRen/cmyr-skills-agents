@@ -81,7 +81,7 @@ node scripts/scan-proposal-issues.mjs --strict
 | [人类可读文档分层与页面合同（dependfix 试点）](./2026-12-12-human-readable-docs.md) | — | 已结案 | 延后 · [#331](https://github.com/dependfix/dependfix/issues/331) | — | — | — |
 | [组件库文档前门与组件页合同（caomei-ui 试点）](./2026-12-12-caomei-ui-docs-front-door.md) | — | 已结案 | — | — | 已采纳 · [#123](https://github.com/CaoMeiYouRen/caomei-ui/issues/123) | — |
 | [应用文档前门与开发者文档分层（momei 试点）](./2026-12-13-momei-docs-front-door.md) | — | 已通知 | — | 待研判 · [#1178](https://github.com/CaoMeiYouRen/momei/issues/1178) | — | — |
-| [认证平台文档前门与任务分层（caomei-auth 试点）](./2026-12-13-caomei-auth-docs-front-door.md) | — | 草案 | — | — | — | 待研判 |
+| [认证平台文档前门与任务分层（caomei-auth 试点）](./2026-12-13-caomei-auth-docs-front-door.md) | — | 已通知 | — | — | — | 待研判 · [#783](https://github.com/CaoMeiYouRen/caomei-auth/issues/783) |
 | [任务开局 CI 回执检查](./2026-11-02-task-start-ci-receipt.md) | `task-start-ci-receipt` | 已通知 | 已采纳 | 已采纳 | 已采纳 | 待研判 |
 | [发布前安全告警门禁](./2026-11-02-release-security-gate.md) | `release-security-gate` | 已结案 | 已采纳 | 已采纳 | 已采纳 | 已采纳 |
 | [AI 基建治理检查对齐](./2026-11-02-governance-check-alignment.md) | `ai-check` | 已结案 | 部分采纳 · 跳过 2 项 | 部分采纳 · 跳过 3 项 | 部分采纳 | 部分采纳 · 跳过 2 项 |

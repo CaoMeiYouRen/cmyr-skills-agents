@@ -1,8 +1,9 @@
 # 提案：认证平台文档前门与任务分层（caomei-auth 试点）
 
 > 能力：—（应用文档前门模型，试点后再评估登记 capability）
-> 发起：2026-12-13 ｜ 状态：草案（逐项目结论见文末生成块，数据源 [status.json](./status.json)）
+> 发起：2026-12-13 ｜ 状态：已通知（caomei-auth [#783](https://github.com/CaoMeiYouRen/caomei-auth/issues/783)；逐项目结论见文末生成块）
 > 审查：2026-12-13 独立复核第二轮通过（blocker 0 / warning 7 / suggest 3；warning 理由：项目导航歧义、P1 侧栏判据、设计治理链接、P2 行数语义、P2-B 复选框、en-US 基线、复审回填）
+> 通知：2026-12-13 caomei-auth [#783](https://github.com/CaoMeiYouRen/caomei-auth/issues/783)
 > 影响项目：caomei-auth
 
 ## 1 变更摘要
@@ -270,6 +271,7 @@ P2-A 把 P0 硬线固化进行数脚本：README 160/180、首页 70/80、gettin
 - 独立复核第二轮：通过（blocker 0 / warning 7 / suggest 3）
 - 第二轮修订：W1 改为“除‘项目’外不得有旧一级内部入口”；W2 删除侧栏重排要求、top task 改为复用现有页；W3 设计治理链接改为 `/docs/design/governance/`；W4 行数预算改为 160/180、70/80、180/200；W5 P2-B 改为非 checkbox；W6 en-US nav 要求 diff 为空；W7 回填本轮结论；S1–S3 逐项处理
 - 复审：第二轮通过
+- 通知：2026-12-13 caomei-auth [#783](https://github.com/CaoMeiYouRen/caomei-auth/issues/783) 已创建；issue 正文含提案链接与 commit `3e0ca6d`
 - 单一目的：通过。只解决“认证平台文档前门与任务分层”，不混入认证运行时、i18n 键或数据库改动。
 - 无重复：通过。已对比 `docs/proposals/`、`capabilities/registry.json` 与 caomei-auth 现有 `docs/standards/documentation.md`；与 [dependfix 提案](./2026-12-12-human-readable-docs.md)、[caomei-ui 提案](./2026-12-12-caomei-ui-docs-front-door.md)、[momei 提案](./2026-12-13-momei-docs-front-door.md) 共用模型但项目不同、不合并；本提案的差异是 login-config / API / deployment 与阶段 36 i18n 约束。
 - 证据可复现：已修订。§2.1 标快照 `2ea151e0`；§2.6 补目录循环、README / 首页标题命令；读数统一标 2026-12-13。

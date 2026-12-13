@@ -86,10 +86,18 @@
       "id": "caomei-auth-docs-front-door",
       "title": "认证平台文档前门与任务分层（caomei-auth 试点）",
       "file": "2026-12-13-caomei-auth-docs-front-door.md",
-      "stage": "draft",
+      "stage": "notified",
+      "notifiedAt": "2026-12-13",
+      "notifiedVia": "issue",
       "affectedProjects": [
         "caomei-auth"
       ],
+      "issues": {
+        "caomei-auth": {
+          "id": "#783",
+          "url": "https://github.com/CaoMeiYouRen/caomei-auth/issues/783"
+        }
+      },
       "projects": {
         "caomei-auth": {
           "status": "pending"
