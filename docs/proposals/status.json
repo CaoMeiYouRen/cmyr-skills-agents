@@ -83,6 +83,20 @@
       }
     },
     {
+      "id": "caomei-auth-docs-front-door",
+      "title": "认证平台文档前门与任务分层（caomei-auth 试点）",
+      "file": "2026-12-13-caomei-auth-docs-front-door.md",
+      "stage": "draft",
+      "affectedProjects": [
+        "caomei-auth"
+      ],
+      "projects": {
+        "caomei-auth": {
+          "status": "pending"
+        }
+      }
+    },
+    {
       "id": "task-start-ci-receipt",
       "title": "任务开局 CI 回执检查",
       "file": "2026-11-02-task-start-ci-receipt.md",
