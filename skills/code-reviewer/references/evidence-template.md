@@ -28,6 +28,7 @@
 ### 变更范围
 - 文件清单:
 - 关键入口:
+- 破坏性提交扫描:（提交范围 / `!`、`BREAKING CHANGE:`、`BREAKING-CHANGE:` 命中项 / `Breaking-Review:` 核对结论）
 
 ### 最低验证要求
 - 目标层级:（对照 code-reviewer SKILL.md 验证分级矩阵）
@@ -74,6 +75,7 @@
 - 必须区分 `Pass` / `Reject`（Gate 结论）与 `blocker` / `warning` / `suggest`（问题分级）。
 - 必须保留未覆盖边界和补跑计划。
 - 多轮 review 必须显式记录已关闭和待复查问题。
+- 破坏性提交命中时必须记录 `Breaking-Review:` 人工确认来源核对结果、迁移说明与机检结果；未命中也要写明扫描范围与结论。
 
 ## 多轮延续规则
 

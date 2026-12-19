@@ -2,7 +2,7 @@
 
 > 能力：—（规则类约定；政策在 `global/AGENTS.md`，格式与流程在 `conventional-committer`，不登记为独立能力）
 > 发起：2026-11-21 ｜ 状态：已通知（逐项目结论见文末生成块，数据源 [status.json](./status.json)）
-> 审查：2026-11-21 通过（blocker 0 / warning 0 / suggest 3；三轮独立复核，前两轮共 12 项 blocker、16 项 warning 全部关闭，见 §8）
+> 审查：2026-11-21 通过（blocker 0 / warning 0 / suggest 3；三轮独立复核，前两轮共 12 项 blocker、16 项 warning 全部关闭，见 §8）；2026-12-20 补强门禁见 §8.6
 > 通知：2026-11-21 已提交 dependfix [#270](https://github.com/dependfix/dependfix/issues/270)、momei [#1072](https://github.com/CaoMeiYouRen/momei/issues/1072)、caomei-ui [#73](https://github.com/CaoMeiYouRen/caomei-ui/issues/73)、caomei-auth [#746](https://github.com/CaoMeiYouRen/caomei-auth/issues/746)
 > 注：§2 为 2026-11-21 的本机快照，行号、提交计数与工具链行为以当日检出为准。
 
@@ -170,9 +170,9 @@ BREAKING CHANGE: @dependfix/engine 的 tryLockfileRepair 由同步改为异步�
 ## 7 本项目不做什么
 
 - 不替项目决定确认人、标识形态、机检落点与结论枚举。
-- 不提供脚本或 hook 实现，不贴补丁。
+- 提案本体不提供脚本或 hook 实现，不贴补丁；2026-12-20 上游补强已在 §8.6 增加技能内检查脚本与 hook 接入说明，下游仍需自行接入。
 - 不改 `conventional-changelog-cmyr-config` / `semantic-release-cmyr-config`；`!` 头部不匹配 `headerPattern` 是独立缺陷，另案处理，跟踪条件是「headerPattern 支持 `!` 后本提案哪些条款可简化」。
-- 不改变 A 阶段 Review Gate 定义；人工确认是额外一道，不能替代审计。
+- 提案本体不改变 A 阶段 Review Gate 定义；2026-12-20 上游补强已在 §8.6 为 `skills/code-reviewer` 增加破坏性提交门禁，人工确认仍是额外一道，不替代审计。
 - 不要求历史提交补记录，不追溯已发布版本。
 - 不改变机器人 PR 的合并路径；该场景作为 §4 问题 6 单列，不在本提案强制范围内。
 - 不在全局规范里复制 `Breaking-Review:` 的格式细节：全局只写政策与指针，格式与流程只在 `conventional-committer`。
@@ -264,6 +264,19 @@ suggest 处置：改为「四个项目、三条链路」；验收 #1 补 `AGENTS
 | 本提案 | §1 上游描述、§7 边界、本节同步；§2 快照不改 |
 
 未做：本机全局配置同步（`~/.config/opencode/AGENTS.md` 等），需用户单独授权后执行 `node scripts/sync-agents-md.mjs`。
+
+### 8.6 上游补强门禁（2026-12-20）
+
+不新开政策章节，在既有技能内补强可执行门禁：
+
+| 文件 | 改动 |
+| :--- | :--- |
+| `skills/code-reviewer/SKILL.md` | 新增 Step 1.5 自动扫描、5.10 必查项与「破坏性提交门禁」：命中 `!` / `BREAKING CHANGE:` / `BREAKING-CHANGE:` 时核对 `Breaking-Review:` 人工确认来源、格式、位置、真实破坏面、版本/迁移说明与发布门禁；缺失或未验证判 blocker |
+| `skills/conventional-committer/SKILL.md` | Step 3.6 / 3.7 与「破坏性提交」增加自动检查步骤：扫描最终提交消息，缺失人工确认或格式/位置不合规则阻断提交 |
+| `skills/conventional-committer/scripts/check-breaking-change.mjs` | 新增自动检查脚本（`!` 无 footer、缺 `Breaking-Review:`、格式/位置错误、`BREAKING-CHANGE:`、空描述均非 0 退出），附单测 |
+| `skills/code-reviewer/references/`、`skills/conventional-committer/references/rationale.md` | 证据模板补破坏性提交扫描字段；Why 层 rationale 同步存在理由与不可推断项 |
+
+下游需重新同步 `code-reviewer` 与 `conventional-committer` 两个 L0 技能后生效；项目侧仍按 §3.4 自行决定是否把 `node <技能目录>/scripts/check-breaking-change.mjs --file "$1"` 接入 `commit-msg` hook。
 
 <!-- proposal-status:start -->
 ## 项目研判结论（自动生成）

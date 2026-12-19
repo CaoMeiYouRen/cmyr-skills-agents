@@ -24,6 +24,7 @@ metadata:
     - [ ] 1.2 确认入口、关键路径和高风险区域，如鉴权、数据写入、外部调用、配置变更。
     - [ ] 1.3 如果没有 diff，明确告诉用户并询问是否改看 staged changes 或指定范围。
     - [ ] 1.4 **diff 规模核验**：统计变更文件数与新增行数（`git diff --stat`）。超过阈值（默认 10 文件或 800 行新增，项目可调整）时，要求调用方说明批次拆分依据；未拆分且无正当理由 → `Reject`。
+    - [ ] 1.5 **破坏性提交自动扫描**：对评审范围内的提交消息自动扫描 header `!`、footer `BREAKING CHANGE:` 与连字符 `BREAKING-CHANGE:`，并检查 diff 是否实际破坏公共契约；命中或疑似命中时执行「破坏性提交门禁」。
 - [ ] Step 2: 判定改动类型与最低验证要求 ⚠️ REQUIRED
     - [ ] 2.1 先确定变更类型，再映射到验证分级矩阵（见下方"验证分级矩阵"）。
     - [ ] 2.2 代码改动默认至少包含 lint 和 typecheck；文档改动补链接和路径检查。
@@ -53,6 +54,7 @@ metadata:
     - [ ] 5.7 优先寻找会阻塞放行的问题，而不是按文件顺序复述 diff。
     - [ ] 5.8 UI 改动：按 [ui-validator](../ui-validator/SKILL.md) 的 `references/static-audit.md` 核对静态候选，按 `references/visual-matrix.md` 核对 V3 视觉证据；判据不在本技能重复。没有 V3 证据、blocker 未 `verified`，或 warning 以 `fixed` 冒充关闭时判 `Reject`。
     - [ ] 5.9 安全敏感改动：触及登录、会话、权限、输入校验、数据写入、密钥或外部请求，或出现 Dependabot / Code Scanning / 安全公告时，核对 [security-guardian](../security-guardian/SKILL.md) 的专项审计证据；缺失时判 `Reject`。审计等级、周期与发版门禁以 [audit-cadence](../../standards/audit-cadence.md) 为准。
+    - [ ] 5.10 破坏性提交门禁：按「破坏性提交门禁」核对评审范围内提交消息与实际公共契约变更；命中时 blockers 未关闭不得给 `Pass`。
 - [ ] Step 6: 判定严重级别 ⚠️ REQUIRED
     - [ ] 6.1 blocker：明显 correctness bug、安全漏洞、关键验证缺失、与规范冲突、会阻塞提交。
     - [ ] 6.2 warning：较高回归风险、测试覆盖不足、结构边界模糊或证据不完整。
@@ -95,6 +97,18 @@ metadata:
 | 性能 / 体积治理 | V0 + V1 + V4 + RG（影响用户链路时补 V3） |
 
 > 本矩阵为通用默认值，项目可在 AGENTS.md 中按自身需要调整。同时触发多个改动类型时按最高层级执行，不允许向下取低。没有 RG 结论的变更只能视为"进行中"，不能视为已完成。
+
+## 破坏性提交门禁
+
+评审范围内的提交消息必须自动扫描，不能只凭作者声明或肉眼判断。扫描对象包括待评审提交范围内的全部提交消息（如 `git log <base>..HEAD --format=%B` 或等价 PR 提交消息），以及本次 diff 涉及公共契约（导出、API / 协议、配置项、数据格式）的变化。
+
+- **触发**：任一提交消息 header 含 `!`，或 footer 含 `BREAKING CHANGE:` / `BREAKING-CHANGE:`；或 diff 实际破坏公共契约却未打破坏性标记。
+- **命中时必须核对**（缺任一项或无法验证 → 记为 blocker，Review Gate 不得给 `Pass`）：
+    1. **人工确认记录**：按 [conventional-committer](../conventional-committer/SKILL.md) 的「破坏性提交」核对 `Breaking-Review:` 的存在、格式与位置；确认来源必须是项目所有者或用户明确授权的人，AI 自查与本次 Review Gate 不替代人工确认；无法确认记录对应当前最终树与最终消息（如 amend 或内容变化后未重新确认）视为未确认。
+    2. **真实破坏性影响**：diff 的实际破坏面与 `BREAKING CHANGE:` 描述一致，标记形态符合 `conventional-committer` 的规则；实际破坏公共契约但未标记的，要求按该规则补标记并重新取得人工确认。
+    3. **版本 / 迁移说明**：`approved-with-migration` 必须在正文或项目文档给出迁移路径；发布说明 / 升级说明覆盖破坏面与受影响版本；具体版本号策略以项目发布链为准，本技能不另定。
+    4. **发布门禁**：按 [standards/gates.md](../../standards/gates.md) 与项目发布门禁核对；破坏性提交不得绕过发版前门禁。
+- **机检边界**：记录与标记的机检规则及脚本以 [conventional-committer 的检查脚本](../conventional-committer/scripts/check-breaking-change.mjs) 与上述「破坏性提交」为准；脚本只能验证记录存在且格式合法，不能验证「人真的看过」、日期真实性、短哈希对应关系与迁移路径是否真实，这些必须由审查者核对证据来源。
 
 ## Review Gate 结论口径
 
@@ -168,6 +182,7 @@ metadata:
 - audit-depth:（调用方声明 + 本轮实际执行档位）
 - 时间盒:（调用方宿主时钟事后实测回填）
 - 失败原因或通过条件:
+- 破坏性提交扫描:（提交范围 / 命中项 / 结论）
 - 复查基线:
 
 ## Findings
@@ -233,6 +248,8 @@ metadata:
 - 配置类改动按 `quick` 放行，或用分区 / 拆分规避任务粒度阈值。
 - 安全敏感改动只跑 lint / 测试，不做 security-guardian 专项审计。
 - 有安全告警只修依赖，不做专项研判与复验。
+- 未自动扫描评审范围内的 `!` / `BREAKING CHANGE:` / `BREAKING-CHANGE:` 提交消息，或只凭作者口头确认就放行破坏性变更。
+- 把 `Breaking-Review:` 的存在当成人工确认已完成的证明，不核对格式、位置、来源与迁移路径。
 
 ## 交付前检查
 
@@ -249,6 +266,7 @@ metadata:
 - [ ] 已覆盖正确性、安全、架构、性能和测试风险。
 - [ ] 如果审查了技能文件，已按 skill-creator 规范补充设计审查。
 - [ ] 安全敏感改动已核对 security-guardian 专项审计证据；有安全告警时同样。
+- [ ] 已自动扫描评审范围内提交消息与公共契约变更；破坏性提交已核对 `Breaking-Review:` 人工确认来源、格式、位置、迁移说明与发布门禁，缺失已判 blocker。
 - [ ] 发版前 UI / 安全审计证据已按 `standards/audit-cadence.md` 检查。
 - [ ] 未经用户确认，不包含自动实施修改。
 
