@@ -104,6 +104,81 @@ node scripts/check-project-ai-assets.mjs --project /path/to/project --strict
 
 **退出码**：`0` 通过；`1` 存在 error（或 `--strict` 下存在 warning）；`2` 参数或文件错误。
 
+### `check-routines.mjs`
+
+校验 `routines/` 共享定时任务模板与项目 `.ai/routines/*.md` 差异配置（只读）。检查项：缺失模板、未知/缺失模板参数、重复 `task-name`/frontmatter key、重复渲染 prompt、非法 schedule/timezone/model、硬编码绝对路径（含盘符 `/`、`\` 与 UNC）、非法 UTF-8、超长 prompt、未豁免的 `#identifier` snippet 语法（`allow-snippet-syntax: true` 可显式豁免并告警）、frontmatter 形状与时间闸门告警。
+
+```bash
+# 只校验共享模板（CI 使用）
+node scripts/check-routines.mjs
+
+# 同时校验某项目的 .ai/routines
+node scripts/check-routines.mjs --project /path/to/project
+```
+
+**参数**：
+
+| 参数 | 说明 |
+|------|------|
+| `--project, -p <path>` | 项目根目录，可重复或逗号分隔 |
+| `--templates-dir <path>` | 共享模板目录，默认本仓库 `routines/` |
+| `--json` | 输出 JSON |
+| `--help, -h` | 显示帮助信息 |
+
+**退出码**：`0` 通过；`1` 校验失败；`2` 参数或项目目录错误。
+
+### `sync-routines.mjs`
+
+将项目 `.ai/routines/*.md` 差异与 `routines/` 共享模板合并渲染，并与 OpenChamber `scheduledTasks` 比较/同步。默认只读 dry-run（读取磁盘配置，默认路径支持 `OPENCHAMBER_DATA_DIR`）；只有显式 `--apply` 才通过 OpenChamber CLI 写入，且写入前会先调用 `openchamber schedule list --dir <project> --json` 拉取目标实例实时任务作为计划来源。按 `task-name` 匹配现有任务并生成 create/update/noop 计划，prompt 变化输出 diff，仅 enabled 变化时只发 enable/disable。
+
+```bash
+# 只读预览（默认）
+node scripts/sync-routines.mjs --project /path/to/project --dry-run
+
+# 预览渲染结果与完整 diff
+node scripts/sync-routines.mjs --project /path/to/project --dry-run --show-prompts --full-diff --json
+
+# 确认后执行同步
+node scripts/sync-routines.mjs --project /path/to/project --apply --port 8030
+```
+
+**参数**：
+
+| 参数 | 说明 |
+|------|------|
+| `--project, -p <path>` | 项目根目录（读取 `.ai/routines` 并定位 OpenChamber 项目配置） |
+| `--routine, -r <name>` | 只处理指定 routine，可重复或逗号分隔 |
+| `--config-dir <path>` | 覆盖项目 routine 配置目录（用于预览/试点） |
+| `--templates-dir <path>` | 共享模板目录，默认本仓库 `routines/` |
+| `--openchamber-dir <path>` | OpenChamber 配置目录，默认 `~/.config/openchamber` 或 `OPENCHAMBER_DATA_DIR`（dry-run 使用；`--apply` 以 CLI 实时 list 为准） |
+| `--dry-run` | 只读预览（默认） |
+| `--apply` | 通过 OpenChamber CLI 执行同步；与 `--dry-run` 互斥 |
+| `--show-prompts` / `--full-diff` | 预览时输出渲染 prompt / 完整 diff |
+| `--openchamber-bin <path>` / `--port <port>` | 传给 OpenChamber CLI 的可执行文件与端口 |
+| `--json` | 输出 JSON |
+| `--help, -h` | 显示帮助信息 |
+
+**退出码**：`0` 成功/无变更；`1` 校验或计划/执行失败；`2` 参数错误。
+
+### `audit-openchamber-tasks.mjs`
+
+只读盘点 `~/.config/openchamber/projects/path_*.json` 的 `scheduledTasks`，映射 routine 家族，报告同槽并发、时间闸门缺失/不一致、最近运行异常、重复 prompt、硬编码项目路径等风险。不修改任何配置。
+
+```bash
+node scripts/audit-openchamber-tasks.mjs
+node scripts/audit-openchamber-tasks.mjs --json
+node scripts/audit-openchamber-tasks.mjs --project caomei-todo
+```
+
+**参数**：
+
+| 参数 | 说明 |
+|------|------|
+| `--openchamber-dir <path>` | OpenChamber 配置目录，默认 `~/.config/openchamber` 或 `OPENCHAMBER_DATA_DIR` |
+| `--project, -p <name\|path>` | 只审计指定项目，可重复或逗号分隔 |
+| `--json` | 输出 JSON |
+| `--help, -h` | 显示帮助信息 |
+
 ### `sync-agents-md.mjs`
 
 将 `global/AGENTS.md` 同步到各 AI 工具的全局配置目录。只在源文件比目标文件更新时才覆盖。

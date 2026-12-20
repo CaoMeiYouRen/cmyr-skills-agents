@@ -113,6 +113,8 @@ node scripts/check-project-ai-assets.mjs --project /path/to/project --skip-globa
 
 项目侧审计等级、周期与触发条件见 [审计节奏](./standards/audit-cadence.md)。
 
+共享定时任务模板（routine）与项目差异约定见 [routines/README.md](./routines/README.md)。
+
 ### 常用维护命令
 
 ```sh
