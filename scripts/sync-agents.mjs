@@ -17,8 +17,8 @@
  *   --force            忽略内容比较，强制覆盖所有 agent
  */
 
-import { existsSync, cpSync, readFileSync, readdirSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { existsSync, cpSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
+import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { homedir } from 'node:os'
 import process from 'node:process'
@@ -27,16 +27,38 @@ const AGENT_FILE_SUFFIX = '.agent.md'
 
 // ── 全局目录候选 ──────────────────────────────────────
 
+/**
+ * 自动同步候选：OpenCode 全局目录优先，其次共享 hub（~/.copilot/agents）。
+ * 不自动写入 ~/.claude/agents；需要时用 --target 显式指定。
+ * 当 OpenCode 目录为指向共享 hub 的 junction/symlink 时，discover 按 realpath 去重。
+ */
 export function getGlobalAgentDirs(home = homedir()) {
     return [
-        { label: 'GitHub Copilot', path: join(home, '.copilot', 'agents') },
-        { label: 'Claude Code', path: join(home, '.claude', 'agents') },
         { label: 'OpenCode', path: join(home, '.config', 'opencode', 'agents') },
+        { label: 'Shared hub', path: join(home, '.copilot', 'agents') },
     ]
 }
 
 export function discoverGlobalAgentDirs(home = homedir()) {
-    return getGlobalAgentDirs(home).filter((item) => existsSync(item.path))
+    const discovered = []
+    const seen = new Set()
+    for (const item of getGlobalAgentDirs(home)) {
+        if (!existsSync(item.path)) {
+            continue
+        }
+        let realPath
+        try {
+            realPath = realpathSync(item.path)
+        } catch {
+            realPath = resolve(item.path)
+        }
+        if (seen.has(realPath)) {
+            continue
+        }
+        seen.add(realPath)
+        discovered.push({ ...item, realPath })
+    }
+    return discovered
 }
 
 // ── 参数解析 ──────────────────────────────────────────
@@ -120,12 +142,55 @@ sync-agents.mjs — 增量同步本仓库 agent 到全局 agent 目录
 
 注意:
   默认跳过 manifest.json deprecated.agents 中的已弃用 agent；显式 --agent 指定已弃用 agent 会报错。
+  agent id 以 frontmatter name 为准（缺省为文件名去 .md）；.agent.md 命名保留以兼容 Copilot/OpenCode。
+  OpenChamber 配置编辑 API 按 <agentName>.md 查找，与 canonical .agent.md/frontmatter 显示名存在差异，编辑前需确认。
 
-全局目录候选:
-  1. ~/.copilot/agents
-  2. ~/.claude/agents
-  3. ~/.config/opencode/agents
+全局目录候选（按 realpath 去重）:
+  1. OpenCode: ~/.config/opencode/agents（推荐链接到共享 hub）
+  2. Shared hub: ~/.copilot/agents
+  不自动写入 ~/.claude/agents；如需请显式 --target。
 `.trim()
+}
+
+// ── frontmatter 与 agent id ───────────────────────────
+
+export function parseAgentFrontmatter(content) {
+    const normalized = String(content ?? '').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n')
+    const lines = normalized.split('\n')
+    if (lines[0]?.trim() !== '---') {
+        return { present: false, valid: true, data: {} }
+    }
+    const data = {}
+    for (let i = 1; i < lines.length; i++) {
+        const rawLine = lines[i]
+        const line = rawLine.trim()
+        if (line === '---' && !/^\s/.test(rawLine)) {
+            return { present: true, valid: true, data }
+        }
+        if (!line || line.startsWith('#') || /^\s/.test(rawLine)) {
+            continue
+        }
+        const match = /^([A-Za-z0-9_-]+):\s*(.*)$/.exec(line)
+        if (!match) {
+            continue
+        }
+        const [, key, rawValue] = match
+        data[key] = rawValue.trim().replace(/^(['"])(.*)\1$/, '$2')
+    }
+    return { present: true, valid: false, data }
+}
+
+/**
+ * OpenCode v2.4.5 实测：agent id 取 frontmatter name；缺省为文件名去掉末尾 .md。
+ * 例如 foo.agent.md 无 name 时 id 为 foo.agent。
+ */
+export function readAgentIdentity(filePath) {
+    const parsed = parseAgentFrontmatter(readFileSync(filePath, 'utf8'))
+    const frontmatterName = parsed.present && parsed.valid && typeof parsed.data.name === 'string'
+        ? parsed.data.name.trim()
+        : ''
+    const id = frontmatterName || basename(filePath).replace(/\.md$/, '')
+    return { id, frontmatterName: frontmatterName || null }
 }
 
 // ── 收集 agent 文件 ───────────────────────────────────
@@ -150,23 +215,49 @@ export function collectSourceAgents(sourceDir, filter = [], { deprecated = [] } 
     const deprecatedSet = deprecated instanceof Set ? deprecated : new Set(deprecated)
     const agents = readdirSync(sourceDir, { withFileTypes: true })
         .filter((entry) => entry.isFile() && entry.name.endsWith(AGENT_FILE_SUFFIX))
-        .map((entry) => ({
-            name: entry.name.slice(0, -AGENT_FILE_SUFFIX.length),
-            file: join(sourceDir, entry.name),
-        }))
+        .map((entry) => {
+            const file = join(sourceDir, entry.name)
+            const identity = readAgentIdentity(file)
+            return {
+                name: entry.name.slice(0, -AGENT_FILE_SUFFIX.length),
+                agentId: identity.id,
+                frontmatterName: identity.frontmatterName,
+                file,
+            }
+        })
         .sort((a, b) => a.name.localeCompare(b.name))
-    const byName = new Map(agents.map((agent) => [agent.name, agent]))
+
+    const idOwners = new Map()
+    for (const agent of agents) {
+        const owners = idOwners.get(agent.agentId) ?? []
+        owners.push(agent.name)
+        idOwners.set(agent.agentId, owners)
+    }
+    for (const [agentId, owners] of idOwners) {
+        if (owners.length > 1) {
+            throw new Error(`agent id 重复: ${agentId}（${owners.join(', ')}；OpenCode 以 frontmatter name 作为 agent id）`)
+        }
+    }
+
+    const byName = new Map()
+    const byId = new Map()
+    for (const agent of agents) {
+        byName.set(agent.name, agent)
+        if (agent.agentId) {
+            byId.set(agent.agentId, agent)
+        }
+    }
 
     if (filter.length === 0) {
         return agents.filter((agent) => !deprecatedSet.has(agent.name))
     }
 
     return filter.map((name) => {
-        const agent = byName.get(name)
+        const agent = byName.get(name) ?? byId.get(name)
         if (!agent) {
             throw new Error(`agent 不存在: ${name}`)
         }
-        if (deprecatedSet.has(name)) {
+        if (deprecatedSet.has(name) || deprecatedSet.has(agent.name)) {
             throw new Error(`agent 已弃用，不能分发: ${name}（见 manifest.json deprecated.agents）`)
         }
         return agent
@@ -187,13 +278,14 @@ export function syncAgent(agent, targetDir, opts = {}) {
     const targetFile = join(targetDir, `${agent.name}${AGENT_FILE_SUFFIX}`)
     const diff = diffAgentFile(agent.file, targetFile)
 
+    const baseResult = { name: agent.name, agentId: agent.agentId }
     if (diff.status === 'ok' && !opts.force) {
-        return { name: agent.name, status: 'skipped', reason: 'up-to-date' }
+        return { ...baseResult, status: 'skipped', reason: 'up-to-date' }
     }
 
     const reason = diff.status === 'missing' ? 'new-agent' : 'changed'
     if (opts.dryRun) {
-        return { name: agent.name, status: 'would-sync', reason }
+        return { ...baseResult, status: 'would-sync', reason }
     }
 
     try {
@@ -201,9 +293,9 @@ export function syncAgent(agent, targetDir, opts = {}) {
             throw new Error(`目标目录不存在: ${targetDir}`)
         }
         cpSync(agent.file, targetFile, { force: true })
-        return { name: agent.name, status: 'synced', reason }
+        return { ...baseResult, status: 'synced', reason }
     } catch (error) {
-        return { name: agent.name, status: 'error', reason: error.message }
+        return { ...baseResult, status: 'error', reason: error.message }
     }
 }
 
@@ -253,8 +345,11 @@ export function runSyncAgents({
     const targets = resolveTargets(opts, home)
     if (targets.length === 0) {
         log('[sync-agents] Could not auto-discover a global agents directory.')
-        log('[sync-agents] Please specify one with --target <path>.')
-        log('[sync-agents] Candidates checked: ~/.copilot/agents, ~/.claude/agents, ~/.config/opencode/agents')
+        log('[sync-agents] 请先建立共享 hub 与 OpenCode 链接，或显式 --target <path>:')
+        for (const candidate of getGlobalAgentDirs(home)) {
+            log(`  - ${candidate.label}: ${candidate.path}`)
+        }
+        log('[sync-agents] 共享 hub: ~/.copilot/agents -> OpenCode ~/.config/opencode/agents（Windows junction / WSL symlink）')
         return { exitCode: 1, results: [] }
     }
 
@@ -264,6 +359,19 @@ export function runSyncAgents({
             log(`[sync-agents] Target directory does not exist: ${target.path}`)
         }
         log('[sync-agents] Create it first or specify a different path with --target.')
+        return { exitCode: 1, results: [] }
+    }
+    const nonDirectoryTargets = targets.filter((target) => {
+        try {
+            return !statSync(target.path).isDirectory()
+        } catch {
+            return true
+        }
+    })
+    if (nonDirectoryTargets.length > 0) {
+        for (const target of nonDirectoryTargets) {
+            log(`[sync-agents] Target is not a directory: ${target.path}`)
+        }
         return { exitCode: 1, results: [] }
     }
 
@@ -299,22 +407,23 @@ export function runSyncAgents({
         for (const agent of agents) {
             const result = syncAgent(agent, target.path, opts)
             results.push({ target: target.path, ...result })
+            const idText = agent.agentId && agent.agentId !== agent.name ? ` (id: ${agent.agentId})` : ''
 
             switch (result.status) {
                 case 'synced':
                     syncedCount++
-                    log(`  ✓ ${agent.name} — ${result.reason}`)
+                    log(`  ✓ ${agent.name}${idText} — ${result.reason}`)
                     break
                 case 'would-sync':
                     syncedCount++
-                    log(`  ○ ${agent.name} — would sync (${result.reason})`)
+                    log(`  ○ ${agent.name}${idText} — would sync (${result.reason})`)
                     break
                 case 'skipped':
                     skippedCount++
                     break
                 case 'error':
                     errorCount++
-                    log(`  ✗ ${agent.name} — ERROR: ${result.reason}`)
+                    log(`  ✗ ${agent.name}${idText} — ERROR: ${result.reason}`)
                     break
             }
         }

@@ -69,7 +69,8 @@
 ## 8. 加载方式与校验（当前实现）
 
 - 覆盖层**不是运行时自动合并**：执行者读取核心能力后，按覆盖锚点加载 `.ai/overrides/...` 并在上下文中合并，冲突以覆盖文件为准。canonical L0 技能 / agent 必须声明 `.ai/overrides/{skills,agents}/<name>.md` 锚点，由 `scripts/verify-manifest.mjs` 校验；缺少锚点等于差异会被静默忽略。
-- 项目不 vendor canonical 同名技能 / agent，使用全局安装（`sync-skills.mjs` / `sync-agents.mjs`）+ 覆盖层；`.ai/overrides` 只写项目差异。
-- 覆盖文件可选 YAML frontmatter，仅支持平铺 `key: value` 子集：`name` 必须与文件名一致；`upstream` 必须为 `<owner>/<repo>@<7-40 位十六进制 commit>`；`scope` 必须为 `project`。字段缺失只告警（warning），字段值非法为 error；无 frontmatter 只告警；覆盖文件正文为空为 error。
+- 项目不 vendor canonical 同名技能 / agent，使用全局安装（`sync-skills.mjs` / `sync-agents.mjs`）+ 覆盖层；`.ai/overrides` 只写项目差异。agent 全局安装到共享 hub（`~/.copilot/agents`）并链接到 OpenCode 目录，agent id 以 frontmatter `name` 为准；OpenChamber `<agentName>.md` 查找差异见 `docs/global-agents.md`。
+- 覆盖文件可选 YAML frontmatter，仅支持平铺 `key: value` 子集：`name` 必须与文件名一致；`upstream` 必须为 `<owner>/<repo>@<7-40 位十六进制 commit>`；`scope` 必须为 `project`；`allow-local-copy` 仅 agents 可用且必须为 `true` / `false`。字段缺失只告警（warning），字段值非法为 error；无 frontmatter 只告警；覆盖文件正文为空为 error。
+- 项目保留 canonical agent 的完整本地副本时，必须在 `.ai/overrides/agents/<name>.md` 登记 `allow-local-copy: true`；未登记或与上游一致仍按 canonical vendor 报错，已登记时告警并接受项目级覆盖全局 canonical 的事实。
 - 覆盖文件旁的附属目录 `.ai/overrides/{skills,agents}/<name>/*.md` 必须被 `<name>.md` 以 `<name>/<相对路径>` 或 `./<name>/<相对路径>` 形式索引；未索引为 error。
-- 项目侧校验：`node scripts/check-project-ai-assets.mjs --project <path> [--json] [--strict]`，检查本地 vendor、已弃用副本、override 目标 / frontmatter / 附属目录索引 / 疑似抄写核心条款、`.ai/manifest.json` 哈希与全局安装提示。canonical 缺少覆盖锚点为 warning。
+- 项目侧校验：`node scripts/check-project-ai-assets.mjs --project <path> [--json] [--strict]`，检查本地 vendor、已弃用副本、agent id / 全局同 id 冲突 / 同 scope 重复 / 非 agent Markdown 与路径逃逸、override 目标 / frontmatter / 附属目录索引 / 疑似抄写核心条款、`.ai/manifest.json` 哈希与全局安装提示。canonical 缺少覆盖锚点为 warning。

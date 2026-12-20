@@ -381,4 +381,37 @@ describe('verifyManifest', () => {
 
         rmSync(root, { recursive: true, force: true })
     })
+
+    it('agent 缺少 frontmatter name 或 frontmatter name 重复时报错', () => {
+        const root = createFixtureRepo({
+            manifest: validManifest(),
+            skills: ['code-reviewer', 'full-stack-master'],
+            agents: ['code-reviewer', 'full-stack-master'],
+            files: ['global/AGENTS.template.md'],
+        })
+        writeSkill(root, 'code-reviewer', false)
+        writeSkill(root, 'full-stack-master', true)
+        writeFileSync(
+            path.join(root, 'agents', 'code-reviewer.agent.md'),
+            '---\nname: Duplicate Id\n---\n\n> 项目覆盖：若存在 `.ai/overrides/agents/code-reviewer.md`，先加载并按其规则执行。\n',
+        )
+        writeFileSync(
+            path.join(root, 'agents', 'full-stack-master.agent.md'),
+            '---\nname: Duplicate Id\n---\n\n> 项目覆盖：若存在 `.ai/overrides/agents/full-stack-master.md`，先加载并按其规则执行。\n',
+        )
+
+        const duplicate = verifyManifest(root)
+        expect(duplicate.ok).toBe(false)
+        expect(duplicate.errors.some((e) => e.includes('frontmatter name 重复: Duplicate Id'))).toBe(true)
+
+        writeFileSync(
+            path.join(root, 'agents', 'code-reviewer.agent.md'),
+            '---\ndescription: no name\n---\n\n> 项目覆盖：若存在 `.ai/overrides/agents/code-reviewer.md`，先加载并按其规则执行。\n',
+        )
+        const missing = verifyManifest(root)
+        expect(missing.ok).toBe(false)
+        expect(missing.errors.some((e) => e.includes('code-reviewer: 缺少 frontmatter name'))).toBe(true)
+
+        rmSync(root, { recursive: true, force: true })
+    })
 })

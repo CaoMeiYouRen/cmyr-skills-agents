@@ -6,11 +6,15 @@
  * 校验下游项目的 AI 资产是否符合「上游 canonical + 全局安装 + 项目覆盖层」单一来源模型：
  * 1. 项目本地 `.github/skills|agents`（及根目录 `skills|agents`）不得 vendor canonical 技能 / agent，
  *    也不得保留已弃用的 canonical 本地副本；项目特有资产允许保留。
- * 2. `.ai/overrides/{skills,agents}/<name>.md` 必须指向 canonical 或项目本地资产；
- *    frontmatter（name / upstream / scope）若存在须合法，缺失时告警；
+ * 2. agent 扫描额外的 `.opencode/agents`、`.claude/agents`、`.agents/agents`：按 frontmatter `name`
+ *    计算 agent id，检测 canonical id 不一致、全局/项目同 id 冲突、同 scope 重复 id、非 agent Markdown
+ *    （含 `.rationale` 误入）与符号链接/路径逃逸；项目保留完整 canonical 本地副本需登记
+ *    `.ai/overrides/agents/<name>.md` 的 `allow-local-copy: true`。
+ * 3. `.ai/overrides/{skills,agents}/<name>.md` 必须指向 canonical 或项目本地资产；
+ *    frontmatter（name / upstream / scope / allow-local-copy）若存在须合法，缺失时告警；
  *    附属目录 `${name}/*.md` 必须被覆盖文件索引；覆盖文件不得疑似抄写核心条款。
- * 3. `.ai/manifest.json`（若存在）记录的文件哈希必须一致；来源 commit 落后时告警。
- * 4. 迁移后依赖的全局技能 / agent 缺失时给出安装提示（告警，不阻断 CI）。
+ * 4. `.ai/manifest.json`（若存在）记录的文件哈希必须一致；来源 commit 落后时告警。
+ * 5. 迁移后依赖的全局技能 / agent 缺失时给出安装提示（告警，不阻断 CI）。
  *
  * 只读检查，不修改项目文件，不自动安装全局资产。
  *
@@ -30,17 +34,18 @@
 
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
+import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
-import { getGlobalAgentDirs } from './sync-agents.mjs'
+import { getGlobalAgentDirs, parseAgentFrontmatter } from './sync-agents.mjs'
 import { diffSkillDirs, getGlobalSkillDirs } from './sync-skills.mjs'
 
 const SKILL_ROOTS = ['.github/skills', 'skills']
 const AGENT_ROOTS = ['.github/agents', 'agents']
+const PLATFORM_AGENT_ROOTS = ['.opencode/agents', '.claude/agents', '.agents/agents']
 const AGENT_FILE_SUFFIX = '.agent.md'
 const MANIFEST_REL_PATH = '.ai/manifest.json'
 const UPSTREAM_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+@[0-9a-f]{7,40}$/
@@ -110,6 +115,144 @@ function collectLocalRoots(projectDir, relativeRoots) {
     return roots
 }
 
+function readLocalAgentMetadata(filePath) {
+    const content = readText(filePath)
+    const frontmatter = parseAgentFrontmatter(content)
+    const frontmatterName = frontmatter.present && frontmatter.valid && typeof frontmatter.data.name === 'string'
+        ? frontmatter.data.name.trim()
+        : ''
+    const fallbackId = path.basename(filePath).replace(/\.md$/, '')
+    return {
+        frontmatterName,
+        frontmatterPresent: frontmatter.present,
+        frontmatterValid: frontmatter.present ? frontmatter.valid : true,
+        agentId: frontmatterName || fallbackId,
+    }
+}
+
+function collectAgentScanRoots(projectDir, errors) {
+    let projectReal
+    try {
+        projectReal = realpathSync(projectDir)
+    } catch {
+        projectReal = path.resolve(projectDir)
+    }
+    const seen = new Set()
+    const roots = []
+    for (const relativeRoot of [...AGENT_ROOTS, ...PLATFORM_AGENT_ROOTS]) {
+        const absolute = path.join(projectDir, relativeRoot)
+        try {
+            lstatSync(absolute)
+        } catch {
+            continue
+        }
+        let realPath
+        try {
+            realPath = realpathSync(absolute)
+        } catch {
+            errors.push(error('agent-root-unreadable', relativeRoot, `无法解析 agent 目录真实路径（符号链接可能损坏）：${relativeRoot}`))
+            continue
+        }
+        const relativeToProject = path.relative(projectReal, realPath)
+        if (relativeToProject === '..' || relativeToProject.startsWith(`..${path.sep}`) || path.isAbsolute(relativeToProject)) {
+            errors.push(error('agent-root-outside-project', relativeRoot, `agent 目录指向项目目录之外：${realPath}`))
+            continue
+        }
+        if (!isDirectoryDir(absolute)) {
+            errors.push(error('agent-root-not-directory', relativeRoot, `agent 目录不是目录：${relativeRoot}`))
+            continue
+        }
+        if (seen.has(realPath)) {
+            continue
+        }
+        seen.add(realPath)
+        roots.push({ rel: relativeRoot, abs: absolute, realPath })
+    }
+    return { roots, projectReal }
+}
+
+function collectAgentMarkdownFiles(rootAbs, projectReal, errors, projectDir) {
+    const files = []
+    const visitedDirs = new Set()
+    const walk = (dir) => {
+        let dirReal
+        try {
+            dirReal = realpathSync(dir)
+        } catch {
+            errors.push(error('agent-dir-unreadable', rel(projectDir, dir), '无法解析 agent 子目录真实路径（符号链接可能损坏）'))
+            return
+        }
+        if (visitedDirs.has(dirReal)) {
+            return
+        }
+        visitedDirs.add(dirReal)
+        const dirRelativeToProject = path.relative(projectReal, dirReal)
+        if (dirRelativeToProject === '..' || dirRelativeToProject.startsWith(`..${path.sep}`) || path.isAbsolute(dirRelativeToProject)) {
+            errors.push(error('agent-path-outside-project', rel(projectDir, dir), `agent 目录指向项目目录之外：${dirReal}`))
+            return
+        }
+
+        let entries
+        try {
+            entries = readdirSync(dir, { withFileTypes: true })
+        } catch (readError) {
+            errors.push(error('agent-dir-unreadable', rel(projectDir, dir), `无法读取 agent 目录：${readError.message}`))
+            return
+        }
+        for (const entry of entries) {
+            const fullPath = path.join(dir, entry.name)
+            if (entry.isSymbolicLink() && !existsSync(fullPath)) {
+                errors.push(error('agent-entry-unreadable', rel(projectDir, fullPath), 'agent 目录内存在损坏的符号链接'))
+                continue
+            }
+            if (isDirectoryDir(fullPath)) {
+                walk(fullPath)
+                continue
+            }
+            if (!entry.name.endsWith('.md')) {
+                continue
+            }
+            if (!isFileEntry(fullPath)) {
+                continue
+            }
+            let realPath
+            try {
+                realPath = realpathSync(fullPath)
+            } catch {
+                errors.push(error('agent-file-unreadable', rel(projectDir, fullPath), '无法解析 agent 文件真实路径'))
+                continue
+            }
+            const relativeToProject = path.relative(projectReal, realPath)
+            if (relativeToProject === '..' || relativeToProject.startsWith(`..${path.sep}`) || path.isAbsolute(relativeToProject)) {
+                errors.push(error('agent-file-outside-project', rel(projectDir, fullPath), `agent 文件指向项目目录之外：${realPath}`))
+                continue
+            }
+            files.push({ path: fullPath, realPath, relativeToRoot: path.relative(rootAbs, fullPath).split(path.sep).join('/') })
+        }
+    }
+    walk(rootAbs)
+    return files
+}
+
+function readAgentAllowlist(projectDir) {
+    const allowlist = new Map()
+    const dir = path.join(projectDir, '.ai', 'overrides', 'agents')
+    if (!existsSync(dir) || !isDirectoryDir(dir)) {
+        return allowlist
+    }
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        if (!entry.name.endsWith('.md') || !isFileEntry(path.join(dir, entry.name))) {
+            continue
+        }
+        const absolute = path.join(dir, entry.name)
+        const frontmatter = parseOverrideFrontmatter(readText(absolute))
+        if (frontmatter.present && frontmatter.valid && frontmatter.data['allow-local-copy'] === 'true') {
+            allowlist.set(entry.name.slice(0, -'.md'.length), rel(projectDir, absolute))
+        }
+    }
+    return allowlist
+}
+
 function listMarkdownFiles(dir) {
     if (!existsSync(dir) || !isDirectoryDir(dir)) {
         return []
@@ -144,6 +287,29 @@ export function loadCanonical(repoRoot) {
     const activeSkills = new Set([...skills].filter((name) => !deprecatedSkills.has(name)))
     const activeAgents = new Set([...agents].filter((name) => !deprecatedAgents.has(name)))
     const l0Selection = manifest.l0Selection ?? {}
+    const agentsDir = path.join(repoRoot, 'agents')
+    const agentIds = new Map()
+    const agentIdOwners = new Map()
+    for (const name of agents) {
+        const filePath = path.join(agentsDir, `${name}${AGENT_FILE_SUFFIX}`)
+        let frontmatterName = ''
+        if (existsSync(filePath)) {
+            const frontmatter = parseOverrideFrontmatter(readText(filePath))
+            if (frontmatter.present && frontmatter.valid && typeof frontmatter.data.name === 'string') {
+                frontmatterName = frontmatter.data.name.trim()
+            }
+        }
+        const id = frontmatterName || `${name}.agent`
+        agentIds.set(name, { id, frontmatterName: frontmatterName || null, file: filePath })
+        const owners = agentIdOwners.get(id) ?? []
+        owners.push(name)
+        agentIdOwners.set(id, owners)
+    }
+    const activeAgentIds = new Map(
+        [...activeAgents].map((name) => [name, agentIds.get(name)?.id ?? name]),
+    )
+    const activeAgentIdToSlug = new Map([...activeAgentIds.entries()].map(([slug, id]) => [id, slug]))
+    const duplicateAgentIds = [...agentIdOwners.entries()].filter(([, owners]) => owners.length > 1)
     return {
         repoRoot,
         manifest,
@@ -153,10 +319,14 @@ export function loadCanonical(repoRoot) {
         deprecatedAgents,
         activeSkills,
         activeAgents,
+        agentIds,
+        activeAgentIds,
+        activeAgentIdToSlug,
+        duplicateAgentIds,
         l0Skills: new Set(l0Selection.skills ?? []),
         l0Agents: new Set(l0Selection.agents ?? []),
         skillsDir: path.join(repoRoot, 'skills'),
-        agentsDir: path.join(repoRoot, 'agents'),
+        agentsDir,
     }
 }
 
@@ -230,7 +400,7 @@ function countDuplicatedCoreLines(body, canonicalText) {
     return count
 }
 
-function scanLocalAssets(projectDir, canonical, errors, warnings) {
+function scanLocalAssets(projectDir, canonical, errors, warnings, agentAllowlist = new Map()) {
     const vendored = { skills: [], agents: [] }
     const localOnly = { skills: [], agents: [] }
 
@@ -264,43 +434,77 @@ function scanLocalAssets(projectDir, canonical, errors, warnings) {
         }
     }
 
-    for (const root of collectLocalRoots(projectDir, AGENT_ROOTS)) {
-        let entries = []
-        try {
-            entries = readdirSync(root.abs, { withFileTypes: true })
-        } catch {
-            entries = []
-        }
-        for (const entry of entries) {
-            if (!entry.name.endsWith(AGENT_FILE_SUFFIX)) {
+    const { roots: agentRoots, projectReal } = collectAgentScanRoots(projectDir, errors)
+    const seenAgentIds = new Map()
+
+    for (const root of agentRoots) {
+        const markdownFiles = collectAgentMarkdownFiles(root.abs, projectReal, errors, projectDir)
+        for (const markdown of markdownFiles) {
+            const relPath = rel(projectDir, markdown.path)
+            const topLevel = !markdown.relativeToRoot.includes('/')
+            if (!topLevel || !markdown.path.endsWith(AGENT_FILE_SUFFIX)) {
+                errors.push(error('non-agent-markdown-in-agent-dir', relPath, `agent 目录中的 Markdown 会被 OpenCode 当作 agent 加载：${markdown.relativeToRoot}（仅允许顶层 *.agent.md；.rationale 等非 agent 文件不得放在此目录）`))
                 continue
             }
-            const absolute = path.join(root.abs, entry.name)
-            if (!isFileEntry(absolute)) {
-                continue
+            const name = path.basename(markdown.path).slice(0, -AGENT_FILE_SUFFIX.length)
+            const metadata = readLocalAgentMetadata(markdown.path)
+            if (metadata.frontmatterPresent && !metadata.frontmatterValid) {
+                errors.push(error('agent-invalid-frontmatter', relPath, 'agent frontmatter 格式错误'))
             }
-            const name = entry.name.slice(0, -AGENT_FILE_SUFFIX.length)
-            const relPath = rel(projectDir, absolute)
+            const duplicateOf = seenAgentIds.get(metadata.agentId)
+            if (duplicateOf) {
+                errors.push(error('duplicate-local-agent-id', relPath, `同 scope agent id 重复：${metadata.agentId}（已由 ${duplicateOf} 使用；OpenCode 以 frontmatter name 作为 agent id）`))
+            } else {
+                seenAgentIds.set(metadata.agentId, relPath)
+            }
+
             if (canonical.agents.has(name)) {
                 if (canonical.deprecatedAgents.has(name)) {
                     errors.push(error('deprecated-agent-vendored', relPath, `本地保留已弃用 canonical agent：${name}；迁移到替代角色后删除本地副本`))
-                    vendored.agents.push({ name, path: relPath, match: 'deprecated' })
+                    vendored.agents.push({ name, path: relPath, match: 'deprecated', agentId: metadata.agentId })
                     continue
+                }
+                const canonicalMeta = canonical.agentIds.get(name)
+                const canonicalId = canonicalMeta?.id ?? name
+                if (canonicalMeta?.frontmatterName && metadata.agentId !== canonicalId) {
+                    errors.push(error('canonical-agent-id-mismatch', relPath, `canonical agent ${name} 的 agent id/frontmatter name（${metadata.agentId}）与统一值（${canonicalId}）不一致`))
                 }
                 const canonicalFile = path.join(canonical.agentsDir, `${name}${AGENT_FILE_SUFFIX}`)
                 let match = 'unknown'
                 if (existsSync(canonicalFile)) {
                     try {
-                        match = readFileSync(canonicalFile).equals(readFileSync(absolute)) ? 'exact' : 'drifted'
+                        match = readFileSync(canonicalFile).equals(readFileSync(markdown.path)) ? 'exact' : 'drifted'
                     } catch {
                         match = 'unknown'
                     }
                 }
-                const detail = match === 'exact' ? '与上游完全一致' : '与上游存在差异'
-                errors.push(error('vendored-canonical-agent', relPath, `canonical agent 不得在项目内 vendor：${name}（${detail}）；删除本地副本并改用全局安装 + .ai/overrides/agents/${name}.md`))
-                vendored.agents.push({ name, path: relPath, match })
+                const allowlisted = match !== 'exact' && agentAllowlist.has(name)
+                if (match === 'exact') {
+                    errors.push(error('vendored-canonical-agent', relPath, `canonical agent 不得在项目内 vendor：${name}（与上游完全一致）；删除本地副本并改用全局安装 + .ai/overrides/agents/${name}.md`))
+                } else if (allowlisted) {
+                    warnings.push(warning('canonical-agent-local-override-registered', relPath, `项目保留 canonical agent 的完整本地覆盖（已登记 allow-local-copy）：${name}；项目级会覆盖全局 canonical`))
+                } else {
+                    errors.push(error('vendored-canonical-agent', relPath, `canonical agent 不得在项目内 vendor：${name}（与上游存在差异）；删除本地副本并改用全局安装 + .ai/overrides/agents/${name}.md；如确需保留完整本地覆盖，请在 .ai/overrides/agents/${name}.md 登记 allow-local-copy: true`))
+                }
+                vendored.agents.push({
+                    name,
+                    path: relPath,
+                    match,
+                    agentId: metadata.agentId,
+                    canonicalId,
+                    allowlisted,
+                })
             } else {
-                localOnly.agents.push({ name, path: relPath })
+                const collidesGlobalSlug = canonical.activeAgentIdToSlug.get(metadata.agentId)
+                if (collidesGlobalSlug) {
+                    const allowlisted = agentAllowlist.has(name)
+                    if (allowlisted) {
+                        warnings.push(warning('global-agent-id-conflict-registered', relPath, `项目 agent ${name}（id：${metadata.agentId}）与全局 canonical ${collidesGlobalSlug} 同 id，已登记 allow-local-copy`))
+                    } else {
+                        errors.push(error('global-agent-id-conflict', relPath, `项目 agent ${name} 的 id（${metadata.agentId}）与全局 canonical ${collidesGlobalSlug} 冲突；请改名或在 .ai/overrides/agents/${name}.md 登记 allow-local-copy: true`))
+                    }
+                }
+                localOnly.agents.push({ name, path: relPath, agentId: metadata.agentId })
             }
         }
     }
@@ -381,6 +585,13 @@ function scanOverrides(projectDir, canonical, localOnly, vendored, errors, warni
                     }
                     if (data.upstream && !UPSTREAM_RE.test(data.upstream)) {
                         errors.push(error('override-invalid-upstream', relPath, `frontmatter upstream 必须为 <owner>/<repo>@<commit>（当前 ${data.upstream}）`))
+                    }
+                    if (data['allow-local-copy'] !== undefined) {
+                        if (!['true', 'false'].includes(data['allow-local-copy'])) {
+                            errors.push(error('override-invalid-allow-local-copy', relPath, `frontmatter allow-local-copy 必须为 true 或 false（当前 ${data['allow-local-copy']}）`))
+                        } else if (data['allow-local-copy'] === 'true' && kind !== 'agents') {
+                            errors.push(error('override-allow-local-copy-only-for-agents', relPath, 'allow-local-copy 仅适用于 agents 覆盖文件'))
+                        }
                     }
                 }
             } else {
@@ -681,7 +892,11 @@ export function checkProjectAiAssets({
 
     const errors = []
     const warnings = []
-    const { vendored, localOnly } = scanLocalAssets(resolvedProjectDir, canonicalContext, errors, warnings)
+    for (const [agentId, owners] of canonicalContext.duplicateAgentIds ?? []) {
+        errors.push(error('duplicate-canonical-agent-id', '', `canonical agent id 重复：${agentId}（${owners.join(', ')}）`))
+    }
+    const agentAllowlist = readAgentAllowlist(resolvedProjectDir)
+    const { vendored, localOnly } = scanLocalAssets(resolvedProjectDir, canonicalContext, errors, warnings, agentAllowlist)
     const overrides = scanOverrides(resolvedProjectDir, canonicalContext, localOnly, vendored, errors, warnings)
     const manifest = checkManifest(resolvedProjectDir, canonicalContext, commit, errors, warnings)
     const global = checkGlobal

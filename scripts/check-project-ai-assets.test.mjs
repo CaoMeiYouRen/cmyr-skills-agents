@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -84,7 +84,15 @@ description: canonical reviewer
 
 Canonical agent body.
 `)
-    writeFile(root, 'agents/full-stack-master.agent.md', '# Full Stack Master\n\n> 项目覆盖：若存在 `.ai/overrides/agents/full-stack-master.md`，先加载。\n')
+    writeFile(root, 'agents/full-stack-master.agent.md', `---
+name: full-stack-master
+description: canonical orchestrator
+---
+
+# Full Stack Master
+
+> 项目覆盖：若存在 \`.ai/overrides/agents/full-stack-master.md\`，先加载。
+`)
     return root
 }
 
@@ -482,6 +490,147 @@ describe('checkProjectAiAssets', () => {
             'manifest-invalid',
             'manifest-invalid-path',
         ]))
+    })
+
+    it('按 frontmatter name 计算 agent id，检测 canonical id 不一致与全局同 id 冲突', () => {
+        const repoRoot = createCanonicalRepo()
+        const projectDir = createProject({
+            '.github/agents/code-reviewer.agent.md': '---\nname: Wrong Reviewer\ndescription: drifted\n---\n\nbody\n',
+            '.github/agents/renamed.agent.md': '---\nname: code-reviewer\n---\n\nrenamed copy\n',
+        })
+        const result = checkProjectAiAssets({
+            projectDir,
+            repoRoot,
+            canonicalCommit: 'abc1234',
+            checkGlobal: false,
+        })
+        expect(result.ok).toBe(false)
+        expect(errorCodes(result)).toEqual(expect.arrayContaining([
+            'canonical-agent-id-mismatch',
+            'vendored-canonical-agent',
+            'global-agent-id-conflict',
+        ]))
+        expect(result.localOnly.agents.find((item) => item.name === 'renamed')?.agentId).toBe('code-reviewer')
+    })
+
+    it('已登记 allow-local-copy 的项目完整覆盖不再作为未登记 vendor 错误', () => {
+        const repoRoot = createCanonicalRepo()
+        const projectDir = createProject({
+            '.github/agents/code-reviewer.agent.md': '---\nname: code-reviewer\ndescription: project override\n---\n\nproject body\n',
+            '.ai/overrides/agents/code-reviewer.md': '---\nname: code-reviewer\nupstream: CaoMeiYouRen/cmyr-skills-agents@8821168\nscope: project\nallow-local-copy: true\n---\n\n项目保留完整覆盖并登记。\n',
+        })
+        const result = checkProjectAiAssets({
+            projectDir,
+            repoRoot,
+            canonicalCommit: 'abc1234',
+            checkGlobal: false,
+        })
+        expect(result.ok).toBe(true)
+        expect(errorCodes(result)).not.toContain('vendored-canonical-agent')
+        expect(warningCodes(result)).toContain('canonical-agent-local-override-registered')
+        expect(result.vendored.agents[0]).toMatchObject({ name: 'code-reviewer', allowlisted: true })
+    })
+
+    it('检测同 scope 重复 agent id、非 agent markdown 与非法 allow-local-copy', () => {
+        const repoRoot = createCanonicalRepo()
+        const projectDir = createProject({
+            '.github/agents/a.agent.md': '---\nname: Shared Id\n---\n\na\n',
+            '.github/agents/b.agent.md': '---\nname: Shared Id\n---\n\nb\n',
+            '.github/agents/notes.md': '# not an agent\n',
+            '.github/agents/.rationale/code-reviewer.md': '# rationale\n',
+            '.ai/overrides/agents/code-reviewer.md': '---\nname: code-reviewer\nupstream: CaoMeiYouRen/cmyr-skills-agents@8821168\nscope: project\nallow-local-copy: maybe\n---\n\n- 差异。\n',
+        })
+        const result = checkProjectAiAssets({
+            projectDir,
+            repoRoot,
+            canonicalCommit: 'abc1234',
+            checkGlobal: false,
+        })
+        expect(result.ok).toBe(false)
+        expect(errorCodes(result)).toEqual(expect.arrayContaining([
+            'duplicate-local-agent-id',
+            'non-agent-markdown-in-agent-dir',
+            'override-invalid-allow-local-copy',
+        ]))
+        expect(errorCodes(result).filter((code) => code === 'non-agent-markdown-in-agent-dir')).toHaveLength(2)
+    })
+
+    it('拒绝指向项目外的 agent 目录/文件符号链接', () => {
+        const repoRoot = createCanonicalRepo()
+        const outside = makeDir('check-project-ai-outside-')
+        writeFile(outside, 'outside.agent.md', '---\nname: Outside\n---\nbody\n')
+        const rootLinkProject = makeDir('check-project-ai-rootlink-')
+        mkdirSync(path.join(rootLinkProject, '.github'), { recursive: true })
+        symlinkSync(outside, path.join(rootLinkProject, '.github', 'agents'), 'dir')
+        const rootResult = checkProjectAiAssets({
+            projectDir: rootLinkProject,
+            repoRoot,
+            canonicalCommit: 'abc1234',
+            checkGlobal: false,
+        })
+        expect(errorCodes(rootResult)).toContain('agent-root-outside-project')
+
+        const fileLinkProject = createProject({
+            '.github/agents/custom.agent.md': '---\nname: Custom\n---\nbody\n',
+        })
+        symlinkSync(path.join(outside, 'outside.agent.md'), path.join(fileLinkProject, '.github', 'agents', 'linked.agent.md'))
+        const fileResult = checkProjectAiAssets({
+            projectDir: fileLinkProject,
+            repoRoot,
+            canonicalCommit: 'abc1234',
+            checkGlobal: false,
+        })
+        expect(errorCodes(fileResult)).toContain('agent-file-outside-project')
+
+        const brokenRootProject = makeDir('check-project-ai-broken-root-')
+        mkdirSync(path.join(brokenRootProject, '.github'), { recursive: true })
+        symlinkSync(path.join(brokenRootProject, 'missing-agents'), path.join(brokenRootProject, '.github', 'agents'), 'dir')
+        const brokenRootResult = checkProjectAiAssets({
+            projectDir: brokenRootProject,
+            repoRoot,
+            canonicalCommit: 'abc1234',
+            checkGlobal: false,
+        })
+        expect(errorCodes(brokenRootResult)).toContain('agent-root-unreadable')
+
+        const brokenEntryProject = createProject({
+            '.github/agents/custom.agent.md': '---\nname: Custom\n---\nbody\n',
+        })
+        symlinkSync('missing-agent.agent.md', path.join(brokenEntryProject, '.github', 'agents', 'broken.agent.md'))
+        const brokenEntryResult = checkProjectAiAssets({
+            projectDir: brokenEntryProject,
+            repoRoot,
+            canonicalCommit: 'abc1234',
+            checkGlobal: false,
+        })
+        expect(errorCodes(brokenEntryResult)).toContain('agent-entry-unreadable')
+    })
+
+    it('接受合法的多行/嵌套 agent frontmatter 并只取顶层 name', () => {
+        const repoRoot = createCanonicalRepo()
+        const projectDir = createProject({
+            '.github/agents/custom.agent.md': `---
+name: Custom Agent
+description: |
+  多行描述
+  name: 嵌套值不应覆盖顶层
+tools:
+  bash: true
+  name: nested-tool
+---
+
+body
+`,
+        })
+        const result = checkProjectAiAssets({
+            projectDir,
+            repoRoot,
+            canonicalCommit: 'abc1234',
+            checkGlobal: false,
+        })
+        expect(result.ok).toBe(true)
+        expect(errorCodes(result)).not.toContain('agent-invalid-frontmatter')
+        expect(result.localOnly.agents.find((item) => item.name === 'custom')?.agentId).toBe('Custom Agent')
     })
 })
 

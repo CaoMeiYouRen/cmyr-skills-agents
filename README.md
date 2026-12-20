@@ -109,7 +109,9 @@ node scripts/sync-agents.mjs --agent full-stack-master,product-manager,ui-valida
 node scripts/check-project-ai-assets.mjs --project /path/to/project --skip-global
 ```
 
-全局目录候选：技能 `~/.copilot/skills`、`~/.claude/skills`、`~/.config/opencode/skills`；agent `~/.copilot/agents`、`~/.claude/agents`、`~/.config/opencode/agents`。
+全局目录候选：技能 `~/.copilot/skills`、`~/.claude/skills`、`~/.config/opencode/skills`；agent 共享 hub `~/.copilot/agents` 与 `~/.config/opencode/agents`（后者在 Windows 用 junction、WSL 用 symlink 指向 hub；`sync-agents.mjs` 按 realpath 去重，不自动写 `~/.claude/agents`）。
+
+全局 agent 安装、agent id（frontmatter `name`）、OpenChamber `<agentName>.md` 差异与下游 `ui-validator` 命名统一动作见 [全局 Agents 约定](./docs/global-agents.md)。
 
 项目侧审计等级、周期与触发条件见 [审计节奏](./standards/audit-cadence.md)。
 

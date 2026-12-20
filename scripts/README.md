@@ -38,7 +38,9 @@ node scripts/sync-skills.mjs --force
 
 ### `sync-agents.mjs`
 
-将项目 `agents/*.agent.md` 增量同步到全局 agent 目录。只同步内容有差异或缺失的 agent 文件，不删除目标目录中已有的其他 agent。默认排除 `manifest.json` 中 `deprecated.agents` 列出的已弃用 agent；显式 `--agent` 指定已弃用 agent 时会报错。
+将项目 `agents/*.agent.md` 增量同步到全局 agent 目录。只同步内容有差异或缺失的 agent 文件，不删除目标目录中已有的其他 agent。默认排除 `manifest.json` 中 `deprecated.agents` 列出的已弃用 agent 与 `agents/.rationale/`；显式 `--agent` 指定已弃用 agent 时会报错。
+
+agent id 以 frontmatter `name` 为准（缺省为文件名去掉末尾 `.md`，因此 `foo.agent.md` 无 `name` 时为 `foo.agent`）；`--agent` 参数可用 slug 或 agent id。OpenChamber 配置编辑 API 按 `<agentName>.md` 查找，与 canonical 的 `.agent.md` / frontmatter 显示名存在差异；详见 [全局 Agents 约定](../docs/global-agents.md)。
 
 ```bash
 # 预览同步计划（不实际复制）
@@ -50,7 +52,7 @@ node scripts/sync-agents.mjs
 # 只同步指定 agent 到所有已存在的全局目录
 node scripts/sync-agents.mjs --agent full-stack-master,product-manager,ui-validator --all-targets
 
-# 指定目标目录
+# 指定目标目录（.claude/agents 不在自动候选中）
 node scripts/sync-agents.mjs --target ~/.config/opencode/agents
 ```
 
@@ -60,25 +62,27 @@ node scripts/sync-agents.mjs --target ~/.config/opencode/agents
 |------|------|
 | `--target, -t <path>` | 手动指定目标目录（默认自动发现，可重复或逗号分隔） |
 | `--all-targets` | 同步到所有已存在的全局 agent 目录 |
-| `--agent, -a <name>` | 只同步指定 agent（可重复或逗号分隔；已弃用 agent 会报错） |
+| `--agent, -a <name>` | 只同步指定 agent（可重复或逗号分隔；支持 slug 或 frontmatter name；已弃用 agent 会报错） |
 | `--dry-run, -n` | 预览模式，不实际复制文件 |
 | `--force, -f` | 强制覆盖，忽略内容比较 |
 | `--help, -h` | 显示帮助信息 |
 
-**目标目录自动发现顺序**：
+**目标目录自动发现顺序（按 realpath 去重）**：
 
-1. `~/.copilot/agents`
-2. `~/.claude/agents`
-3. `~/.config/opencode/agents`
+1. `~/.config/opencode/agents`（推荐链接到共享 hub）
+2. `~/.copilot/agents`（共享 hub）
+
+不自动写入 `~/.claude/agents`；目标不存在时报错并提示先建立 hub 与链接，或显式 `--target`。
 
 ### `check-project-ai-assets.mjs`
 
 只读校验下游项目的 AI 资产是否符合「上游 canonical + 全局安装 + 项目覆盖层」模型。不会修改项目文件，也不会自动安装全局资产。校验范围：
 
 1. 项目本地 `.github/skills|agents`（及根目录 `skills|agents`）不得 vendor canonical 技能 / agent，也不得保留已弃用的 canonical 本地副本；项目自有能力允许保留。
-2. `.ai/overrides/{skills,agents}/<name>.md` 必须指向 canonical 或项目本地资产；frontmatter 若存在须合法（缺失时告警）；附属目录 `<name>/*.md` 必须被覆盖文件索引；疑似抄写核心条款时告警。
-3. `.ai/manifest.json` 若存在，逐文件校验 sha256，并提示来源 commit 落后与 l0Selection 差异。
-4. 默认检查全局技能 / agent 是否已安装并给出安装命令提示（告警）；CI 可传 `--skip-global`。
+2. agent 扫描覆盖 `.github/agents`、`agents` 以及 `.opencode/agents`、`.claude/agents`、`.agents/agents`：按 frontmatter `name` 计算 agent id（缺省按文件名去 `.md`），检测 canonical agent id 不一致、全局/项目同 id 冲突、同 scope 重复 id；非顶层 `*.agent.md`（含 `.rationale/*.md` 与其他 `.md`）会被加载器误当 agent，直接报错；符号链接损坏或指向项目外也报错。项目保留 canonical 完整本地副本需在 `.ai/overrides/agents/<name>.md` 登记 `allow-local-copy: true`，否则报错，已登记时告警。
+3. `.ai/overrides/{skills,agents}/<name>.md` 必须指向 canonical 或项目本地资产；frontmatter 若存在须合法（缺失时告警）；`allow-local-copy` 仅用于 agents 且必须为 `true` / `false`；附属目录 `<name>/*.md` 必须被覆盖文件索引；疑似抄写核心条款时告警。
+4. `.ai/manifest.json` 若存在，逐文件校验 sha256，并提示来源 commit 落后与 l0Selection 差异。
+5. 默认检查全局技能 / agent 是否已安装并给出安装命令提示（告警）；agent 候选为 OpenCode 全局目录与共享 hub；CI 可传 `--skip-global`。
 
 ```bash
 # 校验单个项目（本地开发：包含全局安装提示）

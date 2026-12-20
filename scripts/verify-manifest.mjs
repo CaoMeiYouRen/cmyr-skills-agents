@@ -97,6 +97,25 @@ function diffLists(expected, actual) {
     return { missing, extra }
 }
 
+export function parseAgentFrontmatterName(content) {
+    const normalized = String(content ?? '').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n')
+    const lines = normalized.split('\n')
+    if (lines[0]?.trim() !== '---') {
+        return null
+    }
+    for (let i = 1; i < lines.length; i++) {
+        const line = lines[i].trim()
+        if (line === '---') {
+            break
+        }
+        const match = /^name:\s*(.*)$/.exec(line)
+        if (match) {
+            return match[1].trim().replace(/^(['"])(.*)\1$/, '$2') || null
+        }
+    }
+    return null
+}
+
 export function verifyManifest(repoRoot) {
     const errors = []
     const manifestPath = path.join(repoRoot, MANIFEST_FILE)
@@ -146,6 +165,24 @@ export function verifyManifest(repoRoot) {
     }
     if (extraAgents.length > 0) {
         errors.push(`manifest 多出 agents: ${extraAgents.join(', ')}`)
+    }
+
+    const seenAgentIds = new Map()
+    for (const agent of actualAgents) {
+        const agentPath = path.join(agentsDir, `${agent}.agent.md`)
+        if (!existsSync(agentPath)) {
+            continue
+        }
+        const agentId = parseAgentFrontmatterName(readFileSync(agentPath, 'utf8'))
+        if (!agentId) {
+            errors.push(`agent ${agent}: 缺少 frontmatter name（OpenCode agent id 以 frontmatter name 为准）`)
+            continue
+        }
+        if (seenAgentIds.has(agentId)) {
+            errors.push(`agent frontmatter name 重复: ${agentId}（${seenAgentIds.get(agentId)}, ${agent}）`)
+        } else {
+            seenAgentIds.set(agentId, agent)
+        }
     }
 
     for (const file of manifest.l0Selection?.files ?? []) {

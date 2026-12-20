@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -8,6 +8,7 @@ import {
     diffAgentFile,
     discoverGlobalAgentDirs,
     getGlobalAgentDirs,
+    parseAgentFrontmatter,
     parseArgs,
     resolveTargets,
     runSyncAgents,
@@ -40,6 +41,9 @@ function createSource() {
     writeAgent(root, 'code-reviewer', '# Code Reviewer\n')
     writeAgent(root, 'ui-validator', '# UI Validator\n')
     writeFileSync(path.join(root, 'README.md'), '# ignored\n')
+    writeFileSync(path.join(root, '.rationale-placeholder'), 'ignored\n')
+    mkdirSync(path.join(root, '.rationale'), { recursive: true })
+    writeFileSync(path.join(root, '.rationale', 'code-reviewer.md'), '# rationale\n')
     return root
 }
 
@@ -55,6 +59,35 @@ describe('collectSourceAgents', () => {
         const sourceDir = createSource()
         expect(collectSourceAgents(sourceDir, [], { deprecated: ['ui-validator'] }).map((item) => item.name)).toEqual(['code-reviewer'])
         expect(() => collectSourceAgents(sourceDir, ['ui-validator'], { deprecated: ['ui-validator'] })).toThrow('agent 已弃用，不能分发: ui-validator')
+    })
+
+    it('忽略 .rationale，按 frontmatter name 计算 agent id 并检测重复 id', () => {
+        const sourceDir = makeDir('sync-agents-source-id-')
+        writeAgent(sourceDir, 'code-reviewer', '---\nname: Code Reviewer (代码审查者与安全审计员)\ndescription: x\n---\n\n# body\n')
+        writeAgent(sourceDir, 'ui-validator', '---\nname: UI Validator (UI 设计质量审查专家)\n---\n\n# body\n')
+        mkdirSync(path.join(sourceDir, '.rationale'), { recursive: true })
+        writeFileSync(path.join(sourceDir, '.rationale', 'code-reviewer.md'), '# ignored\n')
+        const agents = collectSourceAgents(sourceDir)
+        expect(agents.map((item) => item.name)).toEqual(['code-reviewer', 'ui-validator'])
+        expect(agents.map((item) => item.agentId)).toEqual([
+            'Code Reviewer (代码审查者与安全审计员)',
+            'UI Validator (UI 设计质量审查专家)',
+        ])
+        expect(collectSourceAgents(sourceDir, ['UI Validator (UI 设计质量审查专家)']).map((item) => item.name)).toEqual(['ui-validator'])
+
+        writeAgent(sourceDir, 'duplicate', '---\nname: UI Validator (UI 设计质量审查专家)\n---\n')
+        expect(() => collectSourceAgents(sourceDir)).toThrow('agent id 重复')
+    })
+
+    it('解析 agent frontmatter（缺失时 fallback id 保留 .agent 后缀）', () => {
+        expect(parseAgentFrontmatter('---\nname: Demo\n---\n\nbody').data.name).toBe('Demo')
+        expect(parseAgentFrontmatter('# no frontmatter').present).toBe(false)
+        const multiline = parseAgentFrontmatter('---\nname: Demo\ndescription: |\n  line\n  name: nested\ntools:\n  name: nested-tool\n---\n\nbody')
+        expect(multiline.valid).toBe(true)
+        expect(multiline.data.name).toBe('Demo')
+        const sourceDir = makeDir('sync-agents-source-noname-')
+        writeAgent(sourceDir, 'foo', '# no name\n')
+        expect(collectSourceAgents(sourceDir)[0].agentId).toBe('foo.agent')
     })
 })
 
@@ -91,10 +124,17 @@ describe('diffAgentFile 与 syncAgent', () => {
 })
 
 describe('全局目录发现与同步', () => {
-    it('按候选目录发现已存在的全局 agent 目录', () => {
+    it('只自动考虑 OpenCode 全局目录与共享 hub，并忽略 .claude/agents', () => {
         const home = makeDir('sync-agents-home-')
-        expect(getGlobalAgentDirs(home)).toHaveLength(3)
+        expect(getGlobalAgentDirs(home)).toEqual([
+            { label: 'OpenCode', path: path.join(home, '.config', 'opencode', 'agents') },
+            { label: 'Shared hub', path: path.join(home, '.copilot', 'agents') },
+        ])
         expect(discoverGlobalAgentDirs(home)).toEqual([])
+
+        mkdirSync(path.join(home, '.claude', 'agents'), { recursive: true })
+        expect(discoverGlobalAgentDirs(home)).toEqual([])
+
         mkdirSync(path.join(home, '.config', 'opencode', 'agents'), { recursive: true })
         expect(discoverGlobalAgentDirs(home).map((item) => item.path)).toEqual([
             path.join(home, '.config', 'opencode', 'agents'),
@@ -102,6 +142,18 @@ describe('全局目录发现与同步', () => {
         expect(resolveTargets({ targets: [], allTargets: true }, home).map((item) => item.path)).toEqual([
             path.join(home, '.config', 'opencode', 'agents'),
         ])
+    })
+
+    it('OpenCode 目录为指向共享 hub 的 symlink 时按 realpath 去重', () => {
+        const home = makeDir('sync-agents-home-link-')
+        const hub = path.join(home, '.copilot', 'agents')
+        mkdirSync(hub, { recursive: true })
+        mkdirSync(path.join(home, '.config', 'opencode'), { recursive: true })
+        symlinkSync(hub, path.join(home, '.config', 'opencode', 'agents'), 'dir')
+        const discovered = discoverGlobalAgentDirs(home)
+        expect(discovered).toHaveLength(1)
+        expect(discovered[0].path).toBe(path.join(home, '.config', 'opencode', 'agents'))
+        expect(discovered[0].realPath).toBe(hub)
     })
 
     it('runSyncAgents 同步到所有已存在目标并修正内容漂移', () => {
