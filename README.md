@@ -101,9 +101,15 @@ node scripts/check-global-skills.mjs --skill security-guardian,ui-validator
 
 # 用户授权后，缺失或过期时直接安装/覆盖
 node scripts/check-global-skills.mjs --skill security-guardian,ui-validator --install
+
+# 同步 canonical agent 到所有已存在的全局 agent 目录
+node scripts/sync-agents.mjs --agent full-stack-master,product-manager,ui-validator --all-targets
+
+# 校验下游项目是否残留 canonical 本地副本、override 是否合法、manifest 是否漂移
+node scripts/check-project-ai-assets.mjs --project /path/to/project --skip-global
 ```
 
-全局目录候选：`~/.copilot/skills`、`~/.claude/skills`、`~/.config/opencode/skills`。
+全局目录候选：技能 `~/.copilot/skills`、`~/.claude/skills`、`~/.config/opencode/skills`；agent `~/.copilot/agents`、`~/.claude/agents`、`~/.config/opencode/agents`。
 
 项目侧审计等级、周期与触发条件见 [审计节奏](./standards/audit-cadence.md)。
 

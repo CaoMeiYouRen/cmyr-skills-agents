@@ -62,6 +62,14 @@
 
 ## 7. 与分发的配合
 
-- 核心能力通过 L0 快照分发到项目 `.github/skills|agents`（见 `cmyr-template-cli` 的 `ct ai-update`）。
+- 核心能力通过全局安装分发（`sync-skills.mjs` / `sync-agents.mjs`），或由历史项目的 L0 快照提供（见 `cmyr-template-cli` 的 `ct ai-update`）；按全局模型迁移后不再在项目 `.github/skills|agents` vendor canonical 副本。
 - 项目内**通用改动先改上游**；紧急情况下可临时改覆盖层，但必须同时向上游提 issue，上游合入后收敛回核心。
 - 覆盖层不参与快照校验，因此"项目改了快照却没回贡上游"由哈希校验拦下，"项目改了覆盖层"则是允许的正常操作。
+
+## 8. 加载方式与校验（当前实现）
+
+- 覆盖层**不是运行时自动合并**：执行者读取核心能力后，按覆盖锚点加载 `.ai/overrides/...` 并在上下文中合并，冲突以覆盖文件为准。canonical L0 技能 / agent 必须声明 `.ai/overrides/{skills,agents}/<name>.md` 锚点，由 `scripts/verify-manifest.mjs` 校验；缺少锚点等于差异会被静默忽略。
+- 项目不 vendor canonical 同名技能 / agent，使用全局安装（`sync-skills.mjs` / `sync-agents.mjs`）+ 覆盖层；`.ai/overrides` 只写项目差异。
+- 覆盖文件可选 YAML frontmatter，仅支持平铺 `key: value` 子集：`name` 必须与文件名一致；`upstream` 必须为 `<owner>/<repo>@<7-40 位十六进制 commit>`；`scope` 必须为 `project`。字段缺失只告警（warning），字段值非法为 error；无 frontmatter 只告警；覆盖文件正文为空为 error。
+- 覆盖文件旁的附属目录 `.ai/overrides/{skills,agents}/<name>/*.md` 必须被 `<name>.md` 以 `<name>/<相对路径>` 或 `./<name>/<相对路径>` 形式索引；未索引为 error。
+- 项目侧校验：`node scripts/check-project-ai-assets.mjs --project <path> [--json] [--strict]`，检查本地 vendor、已弃用副本、override 目标 / frontmatter / 附属目录索引 / 疑似抄写核心条款、`.ai/manifest.json` 哈希与全局安装提示。canonical 缺少覆盖锚点为 warning。

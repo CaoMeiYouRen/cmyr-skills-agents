@@ -36,6 +36,74 @@ node scripts/sync-skills.mjs --force
 3. `~/.config/opencode/skills`
 4. 若均不存在 → 提示通过 `--target` 手动指定
 
+### `sync-agents.mjs`
+
+将项目 `agents/*.agent.md` 增量同步到全局 agent 目录。只同步内容有差异或缺失的 agent 文件，不删除目标目录中已有的其他 agent。默认排除 `manifest.json` 中 `deprecated.agents` 列出的已弃用 agent；显式 `--agent` 指定已弃用 agent 时会报错。
+
+```bash
+# 预览同步计划（不实际复制）
+node scripts/sync-agents.mjs --dry-run
+
+# 执行同步（自动发现目标目录）
+node scripts/sync-agents.mjs
+
+# 只同步指定 agent 到所有已存在的全局目录
+node scripts/sync-agents.mjs --agent full-stack-master,product-manager,ui-validator --all-targets
+
+# 指定目标目录
+node scripts/sync-agents.mjs --target ~/.config/opencode/agents
+```
+
+**参数**：
+
+| 参数 | 说明 |
+|------|------|
+| `--target, -t <path>` | 手动指定目标目录（默认自动发现，可重复或逗号分隔） |
+| `--all-targets` | 同步到所有已存在的全局 agent 目录 |
+| `--agent, -a <name>` | 只同步指定 agent（可重复或逗号分隔；已弃用 agent 会报错） |
+| `--dry-run, -n` | 预览模式，不实际复制文件 |
+| `--force, -f` | 强制覆盖，忽略内容比较 |
+| `--help, -h` | 显示帮助信息 |
+
+**目标目录自动发现顺序**：
+
+1. `~/.copilot/agents`
+2. `~/.claude/agents`
+3. `~/.config/opencode/agents`
+
+### `check-project-ai-assets.mjs`
+
+只读校验下游项目的 AI 资产是否符合「上游 canonical + 全局安装 + 项目覆盖层」模型。不会修改项目文件，也不会自动安装全局资产。校验范围：
+
+1. 项目本地 `.github/skills|agents`（及根目录 `skills|agents`）不得 vendor canonical 技能 / agent，也不得保留已弃用的 canonical 本地副本；项目自有能力允许保留。
+2. `.ai/overrides/{skills,agents}/<name>.md` 必须指向 canonical 或项目本地资产；frontmatter 若存在须合法（缺失时告警）；附属目录 `<name>/*.md` 必须被覆盖文件索引；疑似抄写核心条款时告警。
+3. `.ai/manifest.json` 若存在，逐文件校验 sha256，并提示来源 commit 落后与 l0Selection 差异。
+4. 默认检查全局技能 / agent 是否已安装并给出安装命令提示（告警）；CI 可传 `--skip-global`。
+
+```bash
+# 校验单个项目（本地开发：包含全局安装提示）
+node scripts/check-project-ai-assets.mjs --project /path/to/project
+
+# 校验多个项目并输出 JSON；CI 中跳过全局目录检查
+node scripts/check-project-ai-assets.mjs --project /path/a,/path/b --skip-global --json
+
+# 把 warning 也视为失败
+node scripts/check-project-ai-assets.mjs --project /path/to/project --strict
+```
+
+**参数**：
+
+| 参数 | 说明 |
+|------|------|
+| `--project, -p <path>` | 项目根目录（可重复或逗号分隔） |
+| `--home <path>` | 检查全局目录使用的 home，默认当前用户 home |
+| `--skip-global` | 跳过全局技能 / agent 安装检查（CI 推荐） |
+| `--strict` | 把 warning 也视为失败 |
+| `--json` | 输出 JSON |
+| `--help, -h` | 显示帮助信息 |
+
+**退出码**：`0` 通过；`1` 存在 error（或 `--strict` 下存在 warning）；`2` 参数或文件错误。
+
 ### `sync-agents-md.mjs`
 
 将 `global/AGENTS.md` 同步到各 AI 工具的全局配置目录。只在源文件比目标文件更新时才覆盖。
