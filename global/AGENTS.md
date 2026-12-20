@@ -136,11 +136,9 @@
 
 - 单一职责：一个文件只做一件事。
 - 命名约定：
-  - 文件：`kebab-case.ts` / `kebab-case.vue`
-  - 组件：`PascalCase.vue`
-  - 常量：`UPPER_SNAKE_CASE`
-  - 类型/接口：`PascalCase`，优先 `interface` 而非 `type`（除非需要联合类型）
-  - 工具函数：`camelCase`
+  - 文件名称风格：优先使用连字符风格（kebab-case），适用于普通源码、Vue 组件（如 `project-board.vue`）、组合式函数（如 `use-console-data.ts`）、React 组件文件（如 `project-board.tsx`）和 React Hook 文件（如 `use-console-data.ts`）。
+  - 导出标识符：文件名不改变导出命名——组件导出仍用 `PascalCase`，Hook / composable 导出仍用 `useXxx`，工具函数 `camelCase`，常量 `UPPER_SNAKE_CASE`，类型/接口 `PascalCase` 且优先 `interface` 而非 `type`（除非需要联合类型）。
+  - 特殊文件名例外：生态/工具强制或约定俗成的文件名保持原名，如 `package.json`、`README.md`、`AGENTS.md`、`CLAUDE.md`、`Dockerfile`、`Makefile`、`vite.config.ts`、`vitest.config.ts`、`tsdown.config.ts`、`eslint.config.js`，以及框架约定文件名（如 Nuxt 的 `app.vue`、`error.vue`、`pages/[...slug].vue` 等路由/动态路由文件）。
   - Node 脚本：`kebab-case.mjs`、导出纯函数；`main()` 用 `process.argv[1]` 守卫便于 vitest 单测
 
 ### Git 规范
