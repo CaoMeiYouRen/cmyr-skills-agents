@@ -4,7 +4,7 @@
   <a href="https://github.com/CaoMeiYouRen/cmyr-skills-agents/actions?query=workflow%3ARelease" target="_blank">
     <img alt="GitHub Workflow Status" src="https://img.shields.io/github/actions/workflow/status/CaoMeiYouRen/cmyr-skills-agents/release.yml?branch=master">
   </a>
-  <img src="https://img.shields.io/badge/node-%3E%3D20-blue.svg" />
+  <img src="https://img.shields.io/badge/node-%5E22.18.0%20%7C%7C%20%3E%3D24.11.0-blue.svg" />
   <a href="https://github.com/CaoMeiYouRen/cmyr-skills-agents#readme" target="_blank">
     <img alt="Documentation" src="https://img.shields.io/badge/documentation-yes-brightgreen.svg" />
   </a>
@@ -171,7 +171,7 @@ npx skills update
 ## 📦 依赖要求
 
 
-- node >=20
+- node ^22.18.0 || >=24.11.0（ESLint 10 / eslint-config-cmyr 3 / Vitest 5 / tsdown 0.22 工具链要求）
 
 ## 🚀 安装
 
