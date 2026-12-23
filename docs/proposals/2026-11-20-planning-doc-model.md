@@ -57,7 +57,7 @@ grep -n "5-6\|8 要素\|上限\|归档" docs/standards/planning.md
 | C1 | 只有 dependfix 有机检归档一致性，其余靠人工 | `check-doc-governance` 仅 dependfix 有 |
 | C2 | 主窗口阈值三套口径 | 正文全外置 / 500 行 / 400 行 |
 
-与本仓库既有能力的关系：`capabilities/registry.json` 的 `todo-workflow` 只检测 `.github/workflows/todo.yml` 是否存在，不涉及文档模型；`standards/` 下无规划文档规范。本提案不与两者重复。
+与本仓库既有能力的关系：`capabilities/registry.json` 的 `todo-workflow` 只检测项目 `.github/workflows/todo.yml` 是否存在（本仓库该 workflow 已于 2026-12-23 移除），不涉及文档模型；`standards/` 下无规划文档规范。本提案不与两者重复。
 
 ## 3 建议改动
 
@@ -164,7 +164,7 @@ grep -n "5-6\|8 要素\|上限\|归档" docs/standards/planning.md
 - 不统一阶段编号体系（`M63` / `第八十阶段` / `Phase 38` 保持原样）。
 - 不统一 ID 格式，只要求项目内唯一。
 - 不重写任何项目的存量归档正文。
-- 不改 `.github/workflows/todo.yml`（`todo-workflow` 能力不变）。
+- 不改各项目 `.github/workflows/todo.yml`（`todo-workflow` 能力不变；本仓库自身的该 workflow 已于 2026-12-23 移除）。
 - 不包含「预规划阶段」，另案处理。
 - 不替项目决定 backlog 拆分方案。
 
