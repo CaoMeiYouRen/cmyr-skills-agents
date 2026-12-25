@@ -8,7 +8,9 @@
  * - 命中破坏性标记时必须同时含 `Breaking-Review:`，格式合法且位于第一个 `BREAKING CHANGE:` 之前；
  * - header 含 `!` 时必须有非空的 `BREAKING CHANGE:` footer；
  * - 脚本只验证记录存在且格式合法（不校验日期真实性、短哈希与被确认树的对应关系），
- *   不验证确认人是否真实看过或迁移路径是否完整。
+ *   不验证确认人是否真实看过或迁移路径是否完整；机检通过不等于人工确认已完成。
+ * - `Breaking-Review:` 是人工确认记录，只能由用户本人确认并提供；AI 不得自行填写、补写、
+ *   代写、猜测、改写或伪造。校验失败时不得通过补写或改写记录绕过，应停止请用户确认或改为非破坏性提交。
  *
  * 用法：
  *   node <skill-dir>/scripts/check-breaking-change.mjs --file <path>
@@ -63,7 +65,7 @@ export function analyzeCommitMessage(message) {
             const valid = match !== null && BREAKING_REVIEW_PATTERN.test(value)
             reviewEntries.push({ index, valid })
             if (!valid) {
-                errors.push(`第 ${index + 1} 行：Breaking-Review 格式不合法`)
+                errors.push(`第 ${index + 1} 行：Breaking-Review 格式不合法（记录须由用户本人确认并提供，AI 不得猜填、代填或改写）`)
             }
         }
     })
@@ -81,7 +83,7 @@ export function analyzeCommitMessage(message) {
         errors.push('header 含 ! 但缺少 BREAKING CHANGE: footer')
     }
     if (isBreaking && !hasBreakingReview) {
-        errors.push('缺少 Breaking-Review: 人工确认记录')
+        errors.push('缺少 Breaking-Review: 人工确认记录（只能由用户本人确认并提供，AI 不得自行补写；请停止请用户确认或改为非破坏性提交）')
     }
     if (hasBreakingReview && hasBreakingChange) {
         const misplaced = reviewEntries.some((entry) => entry.index > firstBreakingChangeIndex)
@@ -155,6 +157,11 @@ check-breaking-change.mjs — 校验提交消息的破坏性标记与 Breaking-R
 
 退出码:
   0 通过；1 校验失败；2 参数或读取错误
+
+说明:
+  Breaking-Review 是人工确认记录，只能由用户本人确认并提供；AI 不得自行填写、补写、代写、改写或伪造。
+  脚本只校验格式与位置，不验证真实授权或人工是否确认；校验失败时不得自行补写或改写记录，
+  应停止请用户本人确认，或改为非破坏性实现 / 提交。
 `.trim())
 }
 
@@ -192,7 +199,7 @@ export function run(args = process.argv.slice(2), stdin = () => readFileSync(0, 
         }
         return 1
     }
-    console.info(result.isBreaking ? '✓ 破坏性提交记录校验通过' : '✓ 非破坏性提交，无需 Breaking-Review')
+    console.info(result.isBreaking ? '✓ 破坏性提交记录格式校验通过（机检不验证人工确认真实性）' : '✓ 非破坏性提交，无需 Breaking-Review')
     return 0
 }
 

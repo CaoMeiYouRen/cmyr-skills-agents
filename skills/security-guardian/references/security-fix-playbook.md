@@ -180,7 +180,7 @@ D 类只使用下面三个状态，并与 `security-alert-authoring.md` 的五�
 
 - 先修可外部利用的 critical/high，再修中度与加固项；同一批里先修“不可信输入 + 旧版本”叠加的服务。
 - 修复批次保持单一主题；不要把安全修复与无关重构混在一个提交里。
-- 修复需要改变默认行为时，作为 breaking change 处理：保留显式开关、写清默认值、更新 README/示例、在提交消息中标注 `BREAKING CHANGE` 并取得人工确认。
+- 修复需要改变默认行为时，作为 breaking change 处理：保留显式开关、写清默认值、更新 README/示例、在提交消息中标注 `BREAKING CHANGE` 并取得用户本人确认；`Breaking-Review:` 只能由用户本人确认并提供，AI 不得自行填写、补写或代写（详见 [conventional-committer 的「破坏性提交」](../../conventional-committer/SKILL.md)）；未确认时停止上报或改为非破坏性实现 / 提交。
 - 认证从“可选”改为“默认拒绝”时，明确未配置时的状态码（如 503），不要把“未配置”解释成“匿名可用”。
 - 修复上线前不公开漏洞细节；提交信息、分支名、PR 标题使用中性描述。
 

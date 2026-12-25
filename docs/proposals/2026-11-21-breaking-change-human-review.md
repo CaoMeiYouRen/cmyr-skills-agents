@@ -5,6 +5,7 @@
 > 审查：2026-11-21 通过（blocker 0 / warning 0 / suggest 3；三轮独立复核，前两轮共 12 项 blocker、16 项 warning 全部关闭，见 §8）；2026-12-20 补强门禁见 §8.6
 > 通知：2026-11-21 已提交 dependfix [#270](https://github.com/dependfix/dependfix/issues/270)、momei [#1072](https://github.com/CaoMeiYouRen/momei/issues/1072)、caomei-ui [#73](https://github.com/CaoMeiYouRen/caomei-ui/issues/73)、caomei-auth [#746](https://github.com/CaoMeiYouRen/caomei-auth/issues/746)
 > 注：§2 为 2026-11-21 的本机快照，行号、提交计数与工具链行为以当日检出为准。
+> 2026-12-25 规则补注（历史正文不重写）：`Breaking-Review:` 是人工确认记录，只能由用户本人确认并提供；AI / Review 不得自行填写、补写、代写、猜测或伪造，也不得要求或建议 AI 自行补写。命中破坏性提交时，只能改为非破坏性实现 / 提交，或停止并请用户本人确认；AI 自填或来源不明的记录一律判 blocker 并 Reject。若已产生未经用户确认的破坏性提交，必须停止并上报用户，不得继续修改、推送或发布，仅在用户明确决定后按用户指示改回非破坏性提交后重做。现行定义见 `skills/code-reviewer/SKILL.md`「破坏性提交门禁」与 `skills/conventional-committer/SKILL.md`「破坏性提交」。
 
 ## 1 变更摘要
 
@@ -93,7 +94,7 @@ BREAKING CHANGE: <破坏面与迁移方式，一段话>
 | 时机 | `git add` 之后、`git commit` 之前；审查对象 = 最终树 + 最终提交消息 |
 | 主体 | 项目所有者或用户明确授权的人；AI 自查与 A 阶段 Review Gate 不算 |
 | 结论 | `approved` / `approved-with-migration`；后者须在正文或项目文档给出迁移路径 |
-| 标识 | 单个 token，无空格（默认 `owner`，也可用 GitHub 用户名或无空格姓名标识），公开仓库需权衡隐私 |
+| 标识 | 单个 token，无空格（历史口径中的默认 `owner` 已被 2026-12-25 补注覆盖：标识由用户本人确认，不设默认值；也可用 GitHub 用户名或无空格姓名标识），公开仓库需权衡隐私 |
 | 重确认 | 「内容」= 提交树 + 提交消息文本（`Breaking-Review:` 行本身不计入比较）；二者任一变化即重新确认；amend / rebase 后二者均未变可沿用 |
 | 可选用法 | 结论后可追加 `@<短哈希>` 指向被确认的树；机检只校验该后缀格式，不校验哈希是否对应被确认的树 |
 | 合并 | squash / rebase merge 时，落库消息必须含该记录；本地确认不随 squash 传递，由合并者核对。无法保证时须声明该场景不在覆盖范围 |

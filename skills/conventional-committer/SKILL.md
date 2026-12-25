@@ -26,8 +26,8 @@ metadata:
 	- [ ] 3.3 主题、正文必须使用简体中文（或用户显式指定的其他语言），type / scope 必须为英文。
 	- [ ] 3.4 多类型变更时按 feat > refactor/perf > fix > 其他 选取主类型，其余改动沉到正文。
 	- [ ] 3.5 最终消息必须通过「交付前检查」与「消息格式规范」中的硬性约束。
-	- [ ] 3.6 **自动扫描破坏性标记并判定**：对最终提交消息自动检查 header `!`、footer `BREAKING CHANGE:` 与连字符 `BREAKING-CHANGE:`（使用 `scripts/check-breaking-change.mjs`）；命中任一即按破坏性提交处理，先取得用户人工确认，未确认不得进入 Step 4。
-	- [ ] 3.7 确认后按「破坏性提交」写入 `Breaking-Review:` 行，置于 `BREAKING CHANGE:` 之前；提交前再次运行自动检查，确认记录格式、位置与 `!` 配套 footer 均通过。
+	- [ ] 3.6 **自动扫描破坏性标记并判定**：对最终提交消息自动检查 header `!`、footer `BREAKING CHANGE:` 与连字符 `BREAKING-CHANGE:`（使用 `scripts/check-breaking-change.mjs`）；命中任一即按破坏性提交处理，必须由用户本人对最终树与最终提交消息确认；**AI 不得自行填写、补写、代写、猜测或伪造 `Breaking-Review:`**，未确认时停止并请用户确认，或改为非破坏性提交，未确认不得进入 Step 4；若已产生未经用户确认的破坏性提交，必须停止并上报用户，不得继续修改、推送或发布，仅在用户明确决定后按用户指示改回非破坏性提交后重做。
+	- [ ] 3.7 用户确认并明确给出 / 认可记录内容后，按「破坏性提交」原样写入 `Breaking-Review:` 行，置于 `BREAKING CHANGE:` 之前；提交前再次运行自动检查，确认记录格式、位置与 `!` 配套 footer 均通过。脚本报缺少记录时不得由 AI 自行补写绕过。
 - [ ] Step 4: 执行提交 (conditional)
 	- [ ] 4.1 只有在用户明确允许时才执行 git add / git commit。
 	- [ ] 4.2 提交后复查消息是否符合 commitlint 习惯。
@@ -104,8 +104,9 @@ metadata:
 1. 只能输出提交信息本身，禁止附加解释、问题、注释、格式说明或元数据。
 2. 默认使用简体中文；用户明确指定其他语言时跟随用户。
 3. type / scope 永远使用英文。
-4. 破坏性提交必须同时含 `Breaking-Review:` 与 `BREAKING CHANGE:` footer，且前者在前；缺少人工确认记录不得提交。
+4. 破坏性提交必须同时含 `Breaking-Review:` 与 `BREAKING CHANGE:` footer，且前者在前；缺少用户本人确认记录不得提交。
 5. 破坏性提交提交前必须通过自动检查（`!` / `BREAKING CHANGE:` / `BREAKING-CHANGE:` 命中与 `Breaking-Review:` 格式、位置均校验通过）；检查失败或缺少人工确认时不得提交。
+6. `Breaking-Review:` 是人工确认记录，只能由用户本人确认并提供（或明确认可其内容）；AI 不得自行填写、补写、代写、猜测或伪造记录（含确认人标识、日期、结论与迁移路径），也不得把「补 Breaking-Review 记录」当作自查修复项。
 
 ### 示例
 
@@ -127,12 +128,13 @@ refactor(server): 优化服务器端口配置
   node <skill-dir>/scripts/check-breaking-change.mjs --message "<完整提交消息>"
   ```
 
-  `scripts/check-breaking-change.mjs` 相对于本技能目录；`--file` 路径相对于当前项目根目录。脚本自动扫描以下情况并以非 0 退出码阻断：有破坏性标记但缺少 `Breaking-Review:`；`Breaking-Review:` 格式不合法或位于第一个 `BREAKING CHANGE:` 之后；header 含 `!` 但缺少 `BREAKING CHANGE:` footer；出现 `BREAKING-CHANGE:`；`BREAKING CHANGE:` 描述为空。退出码非 0 时不得进入 `git commit`：缺少人工确认时先向用户说明破坏面与迁移内容并取得确认；格式或位置错误修正后重跑。项目可将 `node <skill-dir>/scripts/check-breaking-change.mjs --file "$1"` 接入 `commit-msg` hook，与 commitlint 一起阻断不合格提交。
-- **提交前人工确认**：确认对象是最终 diff 与最终提交消息；AI 自查与 Review Gate 不替代，未确认不得提交。
-- **记录格式**：`Breaking-Review: <确认人标识> <YYYY-MM-DD> <approved|approved-with-migration>`。标识为单个 token（无空格，默认 `owner`）；`approved-with-migration` 须在正文或项目文档给出迁移路径；可在结论后追加可选 `@<7-40 位十六进制短哈希>` 指向被确认的树（机检只校验后缀格式，不校验哈希是否对应被确认的树）。
+  `scripts/check-breaking-change.mjs` 相对于本技能目录；`--file` 路径相对于当前项目根目录。脚本自动扫描以下情况并以非 0 退出码阻断：有破坏性标记但缺少 `Breaking-Review:`；`Breaking-Review:` 格式不合法或位于第一个 `BREAKING CHANGE:` 之后；header 含 `!` 但缺少 `BREAKING CHANGE:` footer；出现 `BREAKING-CHANGE:`；`BREAKING CHANGE:` 描述为空。退出码非 0 时不得进入 `git commit`：若提示缺少确认记录，**AI 不得自行补写 `Breaking-Review:` 绕过**，必须停止并向用户说明破坏面与迁移内容，由用户本人确认并提供记录内容，或改为非破坏性实现 / 提交；若记录内容由用户本人确认提供且保持原样，仅位置错误时可调整位置后重跑，若格式或内容不合法，AI 不得猜填、改写或补全确认人标识 / 日期 / 结论 / 迁移路径，必须停止并请用户本人重新确认或提供合法记录内容。项目可将 `node <skill-dir>/scripts/check-breaking-change.mjs --file "$1"` 接入 `commit-msg` hook，与 commitlint 一起阻断不合格提交。
+- **提交前人工确认**：确认对象是最终 diff 与最终提交消息，必须由用户本人（项目所有者或明确授权的人）完成，并明确给出或认可记录内容；AI 自查、Review Gate 与机检脚本都不替代。AI **永远不得**自行填写、补写、代写、猜测或伪造 `Breaking-Review:`（含确认人标识、日期、结论、迁移路径与 `@树哈希`），也不得因 Review 或脚本提示而自行补写；未经用户本人确认不得创建破坏性提交，应停止并请用户确认，或改为非破坏性实现 / 提交。
+- **已产生未确认的破坏性提交**：AI 必须停止并上报用户，不得继续修改、改写历史、推送或发布；仅在用户明确决定后，才可按用户指示改回非破坏性提交后重做，AI 不得自行决定改写历史。
+- **记录格式**：`Breaking-Review: <确认人标识> <YYYY-MM-DD> <approved|approved-with-migration>`。标识为单个无空格 token，必须由用户本人确认，**不得默认写 `owner`** 或自行编造；`approved-with-migration` 须在正文或项目文档给出迁移路径（同样不得由 AI 自行编造）；可在结论后追加可选 `@<7-40 位十六进制短哈希>` 指向被确认的树（机检只校验后缀格式，不校验哈希是否对应被确认的树）。
 - **位置**：`Breaking-Review:` 必须位于 `BREAKING CHANGE:` 之前；写在之后会被并入发布说明的 note 文本。
 - **只写 `!` 不合规**：部分发布链不识别 `!`，会出现版本已 bump 但发布说明缺破坏面描述；`BREAKING CHANGE:` footer 才是稳定标记。
-- **机检边界**：脚本只能验证记录存在且格式合法，不能验证「人真的看过」、日期是否真实、短哈希是否对应被确认的树或迁移路径是否真实；这些由人工确认与审查核对。
+- **机检边界**：脚本只能验证记录存在且格式合法，不能验证「人真的看过」、日期是否真实、短哈希是否对应被确认的树或迁移路径是否真实；机检通过不等于人工确认已完成，这些由人工确认与审查核对，脚本报错也不得诱导 AI 自行补写记录。若自查、交付前检查或 Review 发现要求补 `Breaking-Review:` 记录，必须停下请用户本人确认，不得自行补写。
 - **重确认**：确认后提交树或消息文本有变化（含 amend）需重新确认；`Breaking-Review:` 行本身不计入比较。
 - **合并与回退**：squash / rebase merge 时由合并者把记录带进落库消息；revert 保留原记录，不回补。
 
@@ -147,14 +149,17 @@ Breaking-Review: owner 2026-11-21 approved
 BREAKING CHANGE: 移除 { code, message, data } 包装，客户端需按新结构解析。
 ```
 
+> 示例中的 `owner` 仅为格式示意，确认人标识以用户本人确认的值为准，不得默认套用；记录内容须由用户本人确认并提供。
+
 ## 反模式
 
 - 不看 diff，直接用模糊消息如 update files。
 - 把多类变更混成一个没有 scope 的提交。
 - 在质量检查未完成时默认提交。
 - 在 husky hook 兼容的环境下滥用 `--no-verify`，跳过了本应生效的检查。
-- 破坏性提交未经人工确认就落库，或只写 `!` 而不写 `BREAKING CHANGE:` footer，或使用工具链不识别的 `BREAKING-CHANGE:`。
+- 破坏性提交未经用户本人确认就落库，或只写 `!` 而不写 `BREAKING CHANGE:` footer，或使用工具链不识别的 `BREAKING-CHANGE:`。
 - 跳过 `scripts/check-breaking-change.mjs` 自动检查，或未核对 `Breaking-Review:` 格式与位置就提交。
+- AI 自行填写、补写、代写、猜测或伪造 `Breaking-Review:`（含默认写 `owner`），或因 Review / 脚本报缺记录就自行补写绕过。
 - 主题或正文出现英文长句，违反默认简体中文约定。
 - 在主题里塞括号备注（如 `feat(api): 新增支付接口（兼容老逻辑）`），备注应沉到正文。
 - 多类型变更没有收敛主类型，导致 type 难以反映本次主体意图。
@@ -168,7 +173,8 @@ BREAKING CHANGE: 移除 { code, message, data } 包装，客户端需按新结�
 - [ ] 多类型变更已收敛主类型，其余改动写入正文。
 - [ ] 主题 ≤ 100 字符，正文每行 ≤ 120 字符，未在主题中夹带括号备注。
 - [ ] 已自动扫描最终提交消息的 `!` / `BREAKING CHANGE:` / `BREAKING-CHANGE:` 命中。
-- [ ] 破坏性提交已取得人工确认，`Breaking-Review:` 格式与位置通过自动检查，`approved-with-migration` 已给迁移路径；检查失败时未提交。
+- [ ] 破坏性提交已由用户本人对最终树与最终提交消息确认，`Breaking-Review:` 内容由用户确认 / 提供（AI 未自行填写、补写或代写），格式与位置通过自动检查，`approved-with-migration` 已给迁移路径；检查失败时未提交。
+- [ ] 脚本报缺 `Breaking-Review:` 记录时未自行补写，已停止请用户确认或改为非破坏性实现 / 提交。
 - [ ] 已说明任何未完成的质量风险。
 
 ## 维护者参考

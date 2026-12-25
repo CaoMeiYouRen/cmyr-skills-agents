@@ -41,7 +41,9 @@ BREAKING CHANGE: 默认值改为 false，项目文档给出迁移路径。`
 BREAKING CHANGE: 移除旧结构。`
         const result = analyzeCommitMessage(message)
         expect(result.valid).toBe(false)
-        expect(result.errors).toContain('缺少 Breaking-Review: 人工确认记录')
+        expect(result.errors.some((error) => error.includes('缺少 Breaking-Review: 人工确认记录'))).toBe(true)
+        expect(result.errors.some((error) => error.includes('AI 不得自行补写'))).toBe(true)
+        expect(result.errors.some((error) => error.includes('请用户确认或改为非破坏性提交'))).toBe(true)
     })
 
     it('Breaking-Review 格式不合法时失败', () => {
@@ -52,6 +54,7 @@ BREAKING CHANGE: 移除旧结构。`
         const result = analyzeCommitMessage(message)
         expect(result.valid).toBe(false)
         expect(result.errors.some((error) => error.includes('格式不合法'))).toBe(true)
+        expect(result.errors.some((error) => error.includes('AI 不得猜填、代填或改写'))).toBe(true)
     })
 
     it('Breaking-Review 位于 BREAKING CHANGE 之后时失败', () => {
@@ -156,7 +159,7 @@ BREAKING-CHANGE: 移除旧结构。`
         const result = analyzeCommitMessage(message)
         expect(result.valid).toBe(false)
         expect(result.errors.some((error) => error.includes('BREAKING-CHANGE'))).toBe(true)
-        expect(result.errors).toContain('缺少 Breaking-Review: 人工确认记录')
+        expect(result.errors.some((error) => error.includes('缺少 Breaking-Review: 人工确认记录'))).toBe(true)
     })
 })
 

@@ -119,7 +119,7 @@
 - **提交消息**：遵循 [Conventional Commits](https://www.conventionalcommits.org/)。
   - 格式：`<type>(<scope>): <description>`
   - 常用 type：`feat` / `fix` / `docs` / `refactor` / `test` / `chore` / `perf` / `ci`
-- **破坏性提交**：`!` 头部或 `BREAKING CHANGE:` footer 的提交，提交前需人工确认，记录格式见 `conventional-committer`。
+- **破坏性提交**：`!` 头部或 `BREAKING CHANGE:` footer 的提交，提交前须由用户本人对最终树与最终提交消息确认；确认记录只能由用户本人确认并提供，AI / Review 不得自行填写、补写、代写或要求 AI 自行补写；未经确认不得提交，应停止上报或改为非破坏性实现 / 提交；若已产生未经用户确认的破坏性提交，必须停止并上报用户，不得继续修改、推送或发布，仅在用户明确决定后按用户指示改回非破坏性提交后重做；记录格式见 `conventional-committer`。
 - **提交粒度**：每个提交对应一个逻辑变更，避免"大杂烩"提交。
 - **分支策略**：<!-- 项目填充：指定分支策略，如 Git Flow / GitHub Flow / Trunk Based -->。
 
