@@ -7,6 +7,7 @@
 
 - 触发：`release.yml`、镜像发布、手动 `workflow_dispatch`、rc 预发布。
 - 数据源与严重级取值：见上游 `standards/gates.md` §2.1 / §2.2，本文件不重复。
+- 任何发布触发前还须按上游 `standards/gates.md` §5 完成 git log 审计并取得用户明确人工确认（概括性授权不替代）；本模板只覆盖安全告警门禁，不替代发布确认。
 
 <!-- 项目填充：具体 workflow 文件名、触发条件、范围外告警（如 tests/ 路径）及依据。 -->
 

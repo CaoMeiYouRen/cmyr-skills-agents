@@ -116,6 +116,10 @@
 
 ### Git 规范
 
+- **禁止自动推送**：未经用户明确要求，不得执行 `git push`；推送前必须确认目标分支 / 动作是否可能触发自动发布，禁止自动 push 触发自动 Release。
+- **发布与推送触发门禁**：任何 release / 发布 / 发包 / 打 tag、推送可能触发自动发布的分支（`main`、`master`、`beta`、`release` 等）、`workflow_dispatch`、发布脚本、semantic-release、Changesets 等动作，执行前必须取得用户明确人工确认；概括性授权（如“测试预发布流程”“修完推送”，若会触发发布）不足以替代 release 确认，必须单独展示影响并请求确认。
+- **推送 / 触发 release 前的 git log 审计**：正式推送或触发 release 前必须执行并记录 git log 审计，至少覆盖：相对上一发布 tag / 基线的提交范围；每条 Conventional Commit 类型与 breaking 标记（`!` / `BREAKING CHANGE:`）；预期版本（major / minor / patch 或预发布）；AI 自填 `Breaking-Review:` 核查（只认用户本人确认并提供）；真实破坏面与迁移 / 发布说明；待发布内容 / 风险；目标分支与远端状态。审计证据在获得用户确认前不得触发发布；不得 `--no-verify`、绕过 Environment / 分支保护 / 必需检查 / 审批门禁或自动批准。
+- **发布状态汇报**：Review 与完成汇报必须包含 git log 审计摘要与「尚未触发 release，需用户确认」状态（未涉及发布时写明不涉及）。
 - **提交消息**：遵循 [Conventional Commits](https://www.conventionalcommits.org/)。
   - 格式：`<type>(<scope>): <description>`
   - 常用 type：`feat` / `fix` / `docs` / `refactor` / `test` / `chore` / `perf` / `ci`

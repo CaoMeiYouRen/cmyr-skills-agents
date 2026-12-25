@@ -36,6 +36,7 @@ superseded_by: quality-guardian
 ### 3. 控制放行条件
 -   只有在必要检查足够通过时，才允许进入提交或发布阶段。
 -   若未执行某项检查，必须说明原因与风险。
+-   质量门通过不等于可发布：任何 release / 发布 / 发包 / 打 tag、可能触发自动发布的 push / `workflow_dispatch` / 发布脚本前，必须按 [quality-guardian](../skills/quality-guardian/SKILL.md) 与 [standards/gates.md](../standards/gates.md) §5 停下完成 git log 审计并取得用户明确人工确认（概括授权不替代）；汇报写明「尚未触发 release，需用户确认」。
 
 ## 协作工作流 (Collaboration Workflow)
 
@@ -47,6 +48,7 @@ superseded_by: quality-guardian
 
 -   不把仓库中不存在的 `typecheck` 脚本写成既有事实。
 -   不在质量门失败时默认放行。
+-   不批准或自动触发 release；不把质量门结果当作 release 授权。
 -   不负责直接修复所有失败项，除非用户明确要求。
 
 

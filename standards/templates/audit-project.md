@@ -55,6 +55,8 @@
 | 发版门禁 | `<workflow / check name>` |
 | 告警源 | `<Dependabot / Code Scanning / advisory>` |
 
+> 审计证据 / 发版门禁通过不等于 release 授权；发布前须按上游 `standards/gates.md` §5 完成 git log 审计并取得用户明确人工确认（概括性授权不替代）。
+
 ## 5. 降级记录（仅 `normal` + 外部暴露时需要）
 
 | 项 | 值 |

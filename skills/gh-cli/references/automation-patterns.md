@@ -9,6 +9,8 @@
 
 ## CI/CD 模式
 
+> 触发可能发布/部署的工作流、发布类命令或可能触发自动发布的 push 前，先完成 [standards/gates.md](../../../standards/gates.md) §5 的 git log 审计并停下取得用户明确人工确认；概括授权不替代。
+
 - 触发工作流并观察:
   `gh workflow run ci.yml --ref main`
   `gh run list --workflow ci.yml --limit 1`
@@ -38,3 +40,4 @@
 - 所有自动化命令先 dry-run 思维验证筛选条件。
 - 严格限制批量命令作用域，避免误操作跨仓库资源。
 - 自动化环境优先 `GH_TOKEN` + `GH_REPO`，避免依赖交互态上下文。
+- 任何 release / workflow_dispatch / push 发布触发前必须完成 git log 审计并取得用户明确人工确认；禁止自动批准或绕过 Environment / 保护门禁。

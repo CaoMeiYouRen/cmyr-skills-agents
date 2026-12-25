@@ -32,6 +32,7 @@
 
 ## 4 发布 job
 
+- **发布触发门禁**：任何 release / 发布 / 镜像推送 / `workflow_dispatch` / 发布脚本变更或触发前，必须先停下按 [standards/gates.md](../../../standards/gates.md) §5 完成 git log 审计并取得用户明确人工确认；概括性授权不替代；禁止自动 push / 自动批准 / 绕过 Environment、分支保护或审批；汇报包含 git log 审计摘要与「尚未触发 release，需用户确认」状态。
 - 版本号走 semantic-release（或项目既有方案），不在 workflow 里手写版本，也不在 PR 里改 `version` 字段。
 - 发布前对**实际产物**冒烟：`node dist/bin.mjs --help` 一类最小真实调用。`lint` / `typecheck` / `build` 全绿不代表可运行——`tsdown` 的 external 依赖只在运行时加载。
 - **幂等**：tag / Release 已存在时跳过而不是失败；发布中断后重跑要能自愈（典型中间态：包已发布但 tag 缺失）。

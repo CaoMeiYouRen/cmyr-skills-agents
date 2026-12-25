@@ -33,7 +33,7 @@ audit-depth 分级、适用改动、时间盒，以及审计轮次与范围冻�
 - 一个提交对应一个逻辑变更，避免"大杂烩"提交。
 - 超过任务粒度约束（阈值以 code-reviewer 为唯一权威）的改动先拆分再分批提交。
 - 提交必须通过 husky 钩子（commitlint / lint-staged），禁止 `--no-verify` 跳过。
-- 不自动 push，推送仅限用户明确要求时执行。
+- 不自动 push，推送仅限用户明确要求时执行；推送前确认是否可能触发自动发布，会触发时按下方发布门禁先取得用户明确确认。
 
 ## 5. 修复工作流
 
@@ -66,3 +66,9 @@ audit-depth 分级、适用改动、时间盒，以及审计轮次与范围冻�
 - 敏感文件保护：严禁修改或删除 `.env`、`AGENTS.md` 等核心配置文件。
 - 密钥脱敏：绝不在代码或日志中硬编码密钥、Token。
 - 供应链信任：新增依赖 / MCP / 外部 skill 时验证来源（官方 registry、typosquatting 拼写、钉版本锁文件）。
+
+## 9. 发布与推送门禁
+
+- 任何 release / 发布 / 发包 / 打 tag、推送可能触发自动发布的分支（`main`、`master`、`beta`、`release` 等）、`workflow_dispatch`、发布脚本、semantic-release、Changesets 等，执行前必须停下并取得用户明确人工确认；概括性授权（如“测试预发布流程”“修完推送”，若会触发发布）不足以替代 release 确认。
+- 推送 / 触发 release 前必须完成并记录 git log 审计：相对上一发布 tag / 基线的提交范围、type 与 breaking 标记（`!` / `BREAKING CHANGE:`）、预期版本、AI 自填 `Breaking-Review:` 核查、真实破坏面与迁移 / 发布说明、待发布内容 / 风险、目标分支与远端状态；细则以 [standards/gates.md](../../../standards/gates.md) §5 为准。
+- Review / 完成汇报必须包含 git log 审计摘要与「尚未触发 release，需用户确认」状态；未确认前不得 push / 触发发布，禁止自动 push 触发自动 Release，禁止 `--no-verify`、绕过保护 / Environment / 审批门禁或自动批准。

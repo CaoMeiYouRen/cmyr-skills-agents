@@ -25,6 +25,7 @@ metadata:
     - [ ] 1.3 如果没有 diff，明确告诉用户并询问是否改看 staged changes 或指定范围。
     - [ ] 1.4 **diff 规模核验**：统计变更文件数与新增行数（`git diff --stat`）。超过阈值（默认 10 文件或 800 行新增，项目可调整）时，要求调用方说明批次拆分依据；未拆分且无正当理由 → `Reject`。
     - [ ] 1.5 **破坏性提交自动扫描**：对评审范围内的提交消息自动扫描 header `!`、footer `BREAKING CHANGE:` 与连字符 `BREAKING-CHANGE:`，并检查 diff 是否实际破坏公共契约；命中或疑似命中时执行「破坏性提交门禁」（只核验用户本人提供 / 确认的记录，不得要求或暗示 AI 自行补写 `Breaking-Review:`）。
+    - [ ] 1.6 **发布与推送触发门禁**：识别本次变更 / 任务是否涉及 push、release、发布脚本、`workflow_dispatch` 或可能触发自动发布的分支；需要时核对 [standards/gates.md](../../standards/gates.md) §5 的 git log 审计摘要、用户明确确认证据与「尚未触发 release，需用户确认」状态。
 - [ ] Step 2: 判定改动类型与最低验证要求 ⚠️ REQUIRED
     - [ ] 2.1 先确定变更类型，再映射到验证分级矩阵（见下方"验证分级矩阵"）。
     - [ ] 2.2 代码改动默认至少包含 lint 和 typecheck；文档改动补链接和路径检查。
@@ -55,6 +56,7 @@ metadata:
     - [ ] 5.8 UI 改动：按 [ui-validator](../ui-validator/SKILL.md) 的 `references/static-audit.md` 核对静态候选，按 `references/visual-matrix.md` 核对 V3 视觉证据；判据不在本技能重复。没有 V3 证据、blocker 未 `verified`，或 warning 以 `fixed` 冒充关闭时判 `Reject`。
     - [ ] 5.9 安全敏感改动：触及登录、会话、权限、输入校验、数据写入、密钥或外部请求，或出现 Dependabot / Code Scanning / 安全公告时，核对 [security-guardian](../security-guardian/SKILL.md) 的专项审计证据；缺失时判 `Reject`。审计等级、周期与发版门禁以 [audit-cadence](../../standards/audit-cadence.md) 为准。
     - [ ] 5.10 破坏性提交门禁：按「破坏性提交门禁」核对评审范围内提交消息与实际公共契约变更；命中时 blockers 未关闭不得给 `Pass`。
+    - [ ] 5.11 发布与推送触发门禁：涉及推送 / 发布时按「发布与推送触发门禁」核对 git log 审计清单与用户确认；未审计、概括授权、AI 自填记录、`--no-verify` / 绕门禁 / 自动批准或在确认前触发 release 判 blocker 并 `Reject`。
 - [ ] Step 6: 判定严重级别 ⚠️ REQUIRED
     - [ ] 6.1 blocker：明显 correctness bug、安全漏洞、关键验证缺失、与规范冲突、会阻塞提交。
     - [ ] 6.2 warning：较高回归风险、测试覆盖不足、结构边界模糊或证据不完整。
@@ -113,6 +115,15 @@ metadata:
     3. **版本 / 迁移说明**：`approved-with-migration` 必须在正文或项目文档给出迁移路径；发布说明 / 升级说明覆盖破坏面与受影响版本；具体版本号策略以项目发布链为准，本技能不另定。迁移路径不得由 AI 自行编造。
     4. **发布门禁**：按 [standards/gates.md](../../standards/gates.md) 与项目发布门禁核对；破坏性提交不得绕过发版前门禁。
 - **机检边界**：记录与标记的机检规则及脚本以 [conventional-committer 的检查脚本](../conventional-committer/scripts/check-breaking-change.mjs) 与上述「破坏性提交」为准；脚本只能验证记录存在且格式合法，不能验证「人真的看过」、日期真实性、短哈希对应关系与迁移路径是否真实，机检通过不等于人工确认已完成，这些必须由审查者核对记录来源是否来自用户本人。脚本报错时不得诱导 AI 自行补写记录。
+
+## 发布与推送触发门禁
+
+涉及 push、release / 发布 / 发包 / 打 tag、可能触发自动发布的分支（`main`、`master`、`beta`、`release` 等）、`workflow_dispatch`、发布脚本（semantic-release、Changesets 等）时，Review 必须核对以下内容；任何 release 触发都必须由用户明确人工确认，概括性授权（如“测试预发布流程”“修完推送”，若会触发发布）不足以替代，不得替用户批准或自动 push。
+
+- **git log 审计清单**（细则见 [standards/gates.md](../../standards/gates.md) §5）：相对上一发布 tag / 基线的提交范围；每条 Conventional Commit 类型与 breaking 标记（`!` / `BREAKING CHANGE:`）；预期版本（major / minor / patch 或预发布）及推断依据；AI 自填 `Breaking-Review:` 核查（只认用户本人确认并提供）；真实破坏面与迁移 / 发布说明；待发布内容 / 风险；目标分支与远端状态（ahead / behind、保护 / Environment、触发条件）。
+- **确认证据**：审计证据在用户明确确认前只作为待确认材料；确认必须覆盖当次审计的提交范围、目标分支与版本，范围 / 分支 / 版本变化后重新审计并确认；用户未明确确认前不得 push、打 tag、dispatch 或运行发布脚本。
+- **阻塞判据**（命中任一判 blocker 并 `Reject`）：未完成或未提供 git log 审计；以概括性授权替代 release 确认；在用户确认前已 push / 触发 release / dispatch；使用 `--no-verify`、绕过 Environment / 分支保护 / 必需检查 / 审批门禁或自动批准；AI 自填 / 代写 `Breaking-Review:` 或将其作为发布依据；未说明预期版本或破坏面 / 迁移说明缺失。
+- **汇报要求**：Review 结论与完成汇报必须包含 **git log 审计摘要** 与 **「尚未触发 release，需用户确认」** 状态（不涉及推送 / 发布时写明不涉及）；不得只给「可发布 / 已准备发布」而省略确认状态。
 
 ## Review Gate 结论口径
 
@@ -187,6 +198,7 @@ metadata:
 - 时间盒:（调用方宿主时钟事后实测回填）
 - 失败原因或通过条件:
 - 破坏性提交扫描:（提交范围 / 命中项 / 结论）
+- 发布与推送状态:（git log 审计摘要 / 尚未触发 release，需用户确认；不涉及则写不涉及）
 - 复查基线:
 
 ## Findings
@@ -255,6 +267,8 @@ metadata:
 - 未自动扫描评审范围内的 `!` / `BREAKING CHANGE:` / `BREAKING-CHANGE:` 提交消息，或只凭作者口头确认就放行破坏性变更。
 - 把 `Breaking-Review:` 的存在当成人工确认已完成的证明，不核对格式、位置、来源与迁移路径。
 - 要求、指示、建议或暗示 AI 自行填写 / 补写 / 代写 `Breaking-Review:`，或把 AI 自填、来源不明的记录当作用户确认。
+- 未完成 git log 审计或未取得用户明确 release 确认就放行 / push / 触发发布，或把概括性授权当 release 授权。
+- Review / 完成汇报未给出 git log 审计摘要或「尚未触发 release，需用户确认」状态，或替用户批准 / 自动批准 release。
 
 ## 交付前检查
 
@@ -272,6 +286,8 @@ metadata:
 - [ ] 如果审查了技能文件，已按 skill-creator 规范补充设计审查。
 - [ ] 安全敏感改动已核对 security-guardian 专项审计证据；有安全告警时同样。
 - [ ] 已自动扫描评审范围内提交消息与公共契约变更；破坏性提交已核对 `Breaking-Review:` 是否由用户本人确认并提供、格式、位置、迁移说明与发布门禁，缺失或 AI 自填已判 blocker，未要求 AI 自行补写记录。
+- [ ] 涉及推送 / 发布时已按 [standards/gates.md](../../standards/gates.md) §5 核对 git log 审计清单与用户明确确认证据；概括授权、未审计、绕门禁或在确认前触发已判 blocker。
+- [ ] Review 汇报包含 git log 审计摘要与「尚未触发 release，需用户确认」状态（未涉及发布时写明不涉及）。
 - [ ] 发版前 UI / 安全审计证据已按 `standards/audit-cadence.md` 检查。
 - [ ] 未经用户确认，不包含自动实施修改。
 

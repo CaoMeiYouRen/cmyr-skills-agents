@@ -31,7 +31,7 @@ defaultSchedule: daily 13:00
 3. **收集与研判**：读取最近问题 run / 日志；按项目差异的数量上限（默认最多研判 8 个、修复 2 个根因、2 轮修复-推送-CI）逐项判断是自身缺陷还是目标仓库 / 环境问题；超出上限登记 backlog / 观察项，不扩写范围。
 4. **本地修复**：仅修当前仓库，不修改目标仓库、不代目标仓库改代码或开 PR、不主动触发新扫描（除非项目差异明确授权）。修复遵守项目规范与最小改动原则。
 5. **验证与 Review Gate**：按项目差异执行最小充分验证与全量门禁；按仓库规范执行独立 Review Gate；未通过不得推送。
-6. **提交与推送**：中文 Conventional Commits；仅按项目差异与 `AGENTS.md` 的授权推送（通过门禁后），禁止 force push 与 `--no-verify`；推送后监控 CI。
+6. **提交与推送**：中文 Conventional Commits；仅按项目差异与 `AGENTS.md` 的授权推送（通过门禁后），禁止 force push 与 `--no-verify`。推送前必须先确认目标分支 / 动作是否可能触发自动发布（release workflow、`main` / `master` / `beta` / `release` 分支、`workflow_dispatch`、semantic-release、Changesets 等）；若会触发或无法确认，必须按「发布与推送触发门禁」执行并记录 git log 审计（相对上一发布 tag / 基线的提交范围、type 与 breaking 标记、预期版本、AI 自填 `Breaking-Review` 来源核查、真实破坏面与迁移 / 发布说明、待发布内容与风险、目标分支与远端状态），向用户单独展示审计摘要与确认请求后结束本轮（不轮询等待），用户明确确认后再执行；概括性授权（如“修完推送”“测试预发布流程”）不替代 release 确认；禁止自动 push 触发自动 Release，不得绕过 Environment / 保护 / 审批门禁或自动批准；汇报须包含 git log 审计摘要与「尚未触发 release，需用户确认」状态（未涉及推送 / 发布时写明不涉及）；推送后监控 CI。
 7. **报告**：中文简报（默认 ≤15 行，项目差异可覆盖）：MCP/来源可用性、研判与修复项、提交与 CI 状态、无法修复项与 backlog/观察项、需人工决策项。
 
 ## 硬红线

@@ -37,6 +37,7 @@ superseded_by: conventional-committer
 ### 3. 检查发布相关变更
 -   关注构建、CI、发布配置和版本交付风险。
 -   在需要时联动 `devops-specialist` 检查发布链路影响。
+-   任何 release / 发布 / 发包 / 打 tag、可能触发自动发布的 push / `workflow_dispatch` / 发布脚本 / semantic-release / Changesets 前，必须按 [conventional-committer](../skills/conventional-committer/SKILL.md) 的「发布与推送触发门禁」与 [standards/gates.md](../standards/gates.md) §5 完成 git log 审计并停下等待用户明确人工确认；概括性授权不替代；汇报包含 git log 审计摘要与「尚未触发 release，需用户确认」状态。
 
 ## 协作工作流 (Collaboration Workflow)
 
@@ -49,6 +50,7 @@ superseded_by: conventional-committer
 -   不在用户未授权时自行提交。
 -   不把自动生成的发布日志当作默认手工维护对象。
 -   不绕过质量门直接推进交付。
+-   不自动 push、不自动批准或触发 release；未完成 git log 审计或未取得用户明确确认前不得触发发布。
 
 
 

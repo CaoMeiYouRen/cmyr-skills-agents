@@ -106,6 +106,7 @@
 - 审计结论为 `Reject` 时不得进入发版；blocker 必须关闭并 `verified`。
 - 审计摘要与项目计划 / todo 同步更新；未同步视为未闭环。
 - `deferred` 必须写原因、后续载体与复查条件；blocker 不得 `deferred`。
+- 审计通过不等于 release 授权：任何发版 / release / 发布触发另按 [gates.md](./gates.md) §5 完成用户明确人工确认与 git log 审计（概括性授权不替代）。
 
 ## 6. 机检护栏
 

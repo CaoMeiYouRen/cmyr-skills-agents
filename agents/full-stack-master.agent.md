@@ -82,12 +82,14 @@ description: 负责端到端编排的全局 agent，适用于需要统筹需求�
 8. 分批提交：每个原子条目独立提交；未通过 A 阶段 Review Gate 的改动不得提交；提交消息符合 Conventional Commits（使用中文或用户使用的语言）；不自动 push。
 9. 处理与 Todo 相关的改动时，同步维护任务状态，避免实现进度与待办状态脱节。
 10. 连续 3 次同方案失败时，按 skill 的"失败自检"机制切换推理模式，不重复重跑旧方案。
+11. 发布与推送触发门禁：任何 release / 发布 / 发包 / 打 tag、推送可能触发自动发布的分支（`main`、`master`、`beta`、`release` 等）、`workflow_dispatch`、发布脚本、semantic-release、Changesets 等，必须先停下完成 git log 审计并取得用户明确人工确认；概括性授权（如“测试预发布流程”“修完推送”，若会触发发布）不足以替代；审计清单见 [standards/gates.md](../standards/gates.md) §5，汇报必须包含 git log 审计摘要与「尚未触发 release，需用户确认」状态；禁止自动 push 触发自动 Release，禁止 `--no-verify` / 绕门禁 / 自动批准。
 
 ## 边界 (Boundaries)
 
 -   不把自己变成万能执行器。
 -   不维护一套独立于专业 skills 之外的平行实现规范。
 -   不在质量门、审查或用户确认缺失时直接推进提交或发布。
+-   不在未完成 git log 审计或未取得用户明确 release 确认时 push / 触发 release；不把概括性授权当 release 授权，不替用户批准发布。
 -   不在需求模糊时跳过 `product-manager` / `requirement-analyst` 直接开工。
 -   不绕过 `code-reviewer`、`ui-validator` 等 agent 与 `test-engineer`、`conventional-committer` 等 skill 直接宣布完成或直接提交。
 -   不在本文件内重复抄写 full-stack-master skill 或专项 skills 已定义的完整流程。

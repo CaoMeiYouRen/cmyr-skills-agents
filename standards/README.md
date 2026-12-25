@@ -22,7 +22,7 @@
 | :--- | :--- | :--- |
 | [authority.md](./authority.md) | 事实源层级与冲突顺序 | 3/4 项目（dependfix 无独立章节） |
 | [roles.md](./roles.md) | 角色矩阵、默认路径、阶段去重、主定义/镜像治理 | 3/4 项目（dependfix 无角色矩阵） |
-| [gates.md](./gates.md) | 发布前安全门禁、产物证据、绕过判定 | 4/4 有安全门禁；3/4 已接入 release |
+| [gates.md](./gates.md) | 发布前安全门禁、发布触发与推送前审计、产物证据、绕过判定 | 4/4 有安全门禁；3/4 已接入 release |
 | [audit-cadence.md](./audit-cadence.md) | 安全 / UI 审计等级、周期、触发条件、项目声明与闭环 | —（政策默认值，项目按声明接入） |
 | [task-start.md](./task-start.md) | 任务开局 CI 回执检查 | 1/4 项目（dependfix） |
 | [intake.md](./intake.md) | 外部技能准入与库存变更同步 | 3/4 项目 |
@@ -38,7 +38,7 @@
 - PDTFC 六阶段的步骤与交接协议：`skills/full-stack-master`
 - 单条 CVE / 安全公告的影响面判定：`skills/security-guardian` 的 `runtime-cve-impact-check`
 - 安全修复回归验证与复盘：`skills/security-guardian` 的 `security-fix-playbook`
-- 发布前安全门禁与豁免台账生命周期：本目录 [gates.md](./gates.md)（唯一政策源）
+- 发布前安全门禁与豁免台账生命周期、发布触发人工确认与推送前 git log 审计：本目录 [gates.md](./gates.md)（唯一政策源）
 - 提交消息格式与拆分粒度默认值：`skills/conventional-committer`（含 `commit-splitting`）
 
 具体命令、路径、豁免文件与项目实际阈值放项目 `AGENTS.md`；本目录给的是**可被项目覆盖的默认值**。

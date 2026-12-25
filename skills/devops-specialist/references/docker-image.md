@@ -166,6 +166,7 @@ coverage
 
 ## 5 tag 与推送
 
+- **推送 / 发布触发门禁**：任何镜像推送 / registry push / 发布 workflow / `workflow_dispatch` 前，必须先停下按 [standards/gates.md](../../../standards/gates.md) §5 完成 git log 审计并取得用户明确人工确认；概括性授权不替代；禁止自动推送触发自动 Release，不得 `--no-verify`、绕过保护 / Environment / 审批或自动批准。
 - 每次构建产生三个 tag：`<version>`、`sha-<完整 sha>`、`latest`。`latest` 只是方便拉取，**回滚依据是版本 tag 或 digest**。
 - 同一 digest 打多个 tag，不要为不同仓库重复构建。
 - 镜像发布目标按项目 `AGENTS.md` 的镜像发布约定执行（常见组合是 docker.io + ghcr.io + 可选国内镜像仓），本技能不重复维护该清单。

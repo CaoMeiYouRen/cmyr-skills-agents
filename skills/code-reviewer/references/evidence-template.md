@@ -29,6 +29,7 @@
 - 文件清单:
 - 关键入口:
 - 破坏性提交扫描:（提交范围 / `!`、`BREAKING CHANGE:`、`BREAKING-CHANGE:` 命中项 / `Breaking-Review:` 是否由用户本人确认并提供、格式与位置核对结论）
+- 发布与推送审计:（是否涉及 push / release / 发布路由；git log 审计摘要；用户确认状态：尚未触发 release，需用户确认 / 不涉及）
 
 ### 最低验证要求
 - 目标层级:（对照 code-reviewer SKILL.md 验证分级矩阵）
@@ -77,6 +78,7 @@
 - 多轮 review 必须显式记录已关闭和待复查问题。
 - 破坏性提交命中时必须记录 `Breaking-Review:` 是否由用户本人确认并提供、来源核对结果、迁移说明与机检结果；未命中也要写明扫描范围与结论。
 - Review 记录与 findings 不得要求、指示或建议 AI 自行填写 / 补写 `Breaking-Review:`；命中而缺用户确认时，只能要求改为非破坏性实现 / 提交，或停止并请用户本人确认；AI 自填、来源不明或无法对应最终树 / 消息的记录记为 blocker 并 `Reject`。
+- 涉及推送 / 发布时，记录必须包含 git log 审计摘要（提交范围、type/breaking、预期版本、Breaking-Review 来源、迁移 / 风险、目标分支 / 远端状态）、用户明确确认证据与「尚未触发 release，需用户确认」状态；概括授权、未审计、绕门禁或在确认前触发 release 记为 blocker。
 
 ## 多轮延续规则
 

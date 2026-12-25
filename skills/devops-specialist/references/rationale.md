@@ -39,7 +39,7 @@
 
 - 可变项：镜像仓清单、部署目标、健康检查路径、Node 版本、缓存策略。
 - 写在项目 `AGENTS.md`（数据多时由它一行链到 `docs/standards/*`）；本技能只给检查点与默认做法。
-- 无覆盖时的默认值：不推任何 registry、单架构、无 HEALTHCHECK、Node 版本取镜像 tag、不做缓存挂载。
+- 无覆盖时的默认值：不推任何 registry、单架构、无 HEALTHCHECK、Node 版本取镜像 tag、不做缓存挂载；任何 release / 镜像推送 / `workflow_dispatch` 前须完成 git log 审计并取得用户明确人工确认（概括授权不替代）。
 - 优先级：技能默认 < 项目覆盖 < 会话覆盖。
 
 ## 7. 关键取舍

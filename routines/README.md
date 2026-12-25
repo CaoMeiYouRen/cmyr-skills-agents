@@ -73,7 +73,7 @@ branch: master
 
 - 仓库：Nuxt 4 个人任务管理器；开始前读 `AGENTS.md`、`docs/standards/{git,ai-collaboration,planning,testing,audit}.md`、`docs/plan/todo.md`。
 - 验证：`pnpm check`（必要时先定向 `pnpm test` / `pnpm typecheck` / `pnpm build`）。
-- 推送：仅 CI 修复可推 master 触发验证；其他改动不推送。
+- 推送：仅 CI 修复可推 master 触发验证；其他改动不推送。若该分支 / 推送可能触发自动发布，先按「发布与推送触发门禁」完成 git log 审计并停下等待用户明确人工确认。
 ```
 
 **保留字段**：
@@ -94,6 +94,10 @@ branch: master
 其他 frontmatter 字段是模板参数（如 `daily-ci` 的 `branch`，`daily-todo` 的 `branch`、`todoFile`，`weekly-audit`/`monthly-audit` 的 `branch`、`auditDir`、`auditStateFile`）。未知参数、缺失参数、重复 `task-name` / frontmatter key、重复渲染 prompt、非法路径/编码/时区/模型、超长 prompt（>20000 字符）、硬编码本机绝对路径（`/root`、`/home`、`/mnt`、`/Users`、`/opt`、`/var`、`/tmp`、`/srv` 及盘符路径）与未豁免的 `#identifier` snippet 语法均为校验错误；空项目差异正文、CRLF 行尾、时间闸门显式覆盖不一致为告警。
 
 **系统参数**：`{{projectPath}}`、`{{projectName}}`、`{{scheduleLabel}}`、`{{timezone}}`、`{{timeGate}}`、`{{timeGateMaxWait}}`、`{{projectDiff}}`。`{{projectDiff}}` 注入 `.ai/routines/<routine>.md` 的 frontmatter 之后正文（原样，不二次插值）。
+
+### 2.3 推送与发布门禁
+
+项目的 routine 推送授权不替代 release 确认。会推送的模板（`daily-ci` / `daily-todo` / `daily-scan`）在推送前先判断目标分支 / 动作是否可能触发自动发布（release workflow、`main` / `master` / `beta` / `release` 分支、`workflow_dispatch`、semantic-release、Changesets 等）；若会触发或无法确认，必须执行并记录 git log 审计（相对上一发布 tag / 基线的提交范围、type 与 breaking 标记、预期版本、AI 自填 `Breaking-Review` 来源核查、真实破坏面与迁移 / 发布说明、待发布内容与风险、目标分支与远端状态），停下等待用户明确人工确认；概括性授权（如“修完推送”“测试预发布流程”）不替代 release 确认。详细政策见 [standards/gates.md](../standards/gates.md) §5；任何 routine 均不得自动 push 触发自动 Release、`--no-verify`、绕过 Environment / 保护 / 审批门禁或自动批准。只读审计模板（`weekly-audit` / `monthly-audit`）保持不发布、不推送。
 
 ## 3. 工具用法
 

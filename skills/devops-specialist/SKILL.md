@@ -8,7 +8,7 @@ metadata:
 
 # DevOps Specialist
 
-铁律：没确认运行环境、命令真源和回滚路径之前，不动部署配置。
+铁律：没确认运行环境、命令真源和回滚路径之前，不动部署配置。任何 release / 发布 / 镜像或 registry 推送 / `workflow_dispatch` / 发布脚本触发前，必须完成发布前 git log 审计并取得用户明确人工确认（概括性授权不替代）；禁止自动 push 触发自动 Release。
 
 ## 工作流
 
@@ -31,6 +31,7 @@ metadata:
 	- [ ] 4.3 workspace 新增运行时依赖时同步所有构建链的 `--filter`（原因与清单见 §5）。
 	- [ ] 4.4 交付时写出验证过的命令与回滚动作，而不是「已部署」。
 	- [ ] 4.5 安全修复发布后按「上游 release → 镜像构建/重建时间 → 容器实际运行 digest/版本」复核，并在容器内确认实际版本；见 [security-fix-playbook](../security-guardian/references/security-fix-playbook.md)。
+	- [ ] 4.6 **发布与推送触发门禁**：任何 release / 发布 / 镜像与 registry 推送 / `workflow_dispatch` / 发布脚本前，必须先停下按 [standards/gates.md](../../standards/gates.md) §5 完成 git log 审计并向用户展示，取得用户明确人工确认后再执行；概括性授权（如“测试预发布流程”“修完推送”，若会触发发布）不替代；禁止自动 push / 自动批准 / 绕过 Environment、分支保护或审批；汇报包含 git log 审计摘要与「尚未触发 release，需用户确认」状态。
 
 ## 参考文档
 
@@ -44,6 +45,8 @@ metadata:
 - CI 因锁文件或构建审批失败，就关掉 frozen-lockfile 或跳过脚本校验。
 - 镜像只打 `latest`，出事回不到上一版。
 - 构建全绿就宣布可发布（external 依赖的问题只在运行时暴露）。
+- 未完成 git log 审计或未取得用户明确 release 确认就 push / 触发发布，或把概括授权当 release 授权。
+- 自动 push / 自动批准 / 绕过保护或 Environment 触发自动 Release。
 - 把 serverless 当 VPS：常驻进程、写本地盘、跑长任务。
 - 把 `allowBuilds` 缺失当 CI 问题处理——它属构建审批配置，见 [pnpm-major-migrator](../pnpm-major-migrator/SKILL.md)。
 
@@ -53,6 +56,7 @@ metadata:
 - [ ] 运行时版本与镜像 tag 可核对，回滚点存在。
 - [ ] 未引入硬编码 secrets；生产默认值不是空凭据、通配或关闭鉴权。
 - [ ] 产物已冒烟，或说明了为何无法冒烟。
+- [ ] 涉及推送 / 发布时已完成 git log 审计并取得用户明确人工确认（概括授权不替代），未确认前未触发 release；汇报包含「尚未触发 release，需用户确认」状态。
 - [ ] 给出验证命令与回滚方式。
 
 ## 维护者参考

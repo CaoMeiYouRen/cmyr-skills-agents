@@ -41,6 +41,11 @@ metadata:
 - [ ] Step 5: 变更记录 (conditional)
 	- [ ] 5.1 需要 changelog 或 release note 时，按提交批次汇总。
 	- [ ] 5.2 说明哪些更改适合单独提交，哪些适合压缩。
+	- [ ] 5.3 **发布与推送触发门禁**：任何 release / 发布 / 发包 / 打 tag、推送可能触发自动发布的分支（`main`、`master`、`beta`、`release` 等）、`workflow_dispatch`、发布脚本、semantic-release、Changesets 等前，必须停下完成 git log 审计并取得用户明确人工确认；概括性授权（如“测试预发布流程”“修完推送”，若会触发发布）不替代；禁止自动 push 触发自动 Release；审计清单见 [standards/gates.md](../../standards/gates.md) §5。
+- [ ] Step 6: 发布前 git log 审计
+	- [ ] 6.1 相对上一发布 tag / 基线的提交范围、每条 Conventional Commit 类型与 breaking 标记（`!` / `BREAKING CHANGE:`）、预期版本（major / minor / patch 或预发布）。
+	- [ ] 6.2 AI 自填 `Breaking-Review:` 核查（只认用户本人确认并提供）、真实破坏面与迁移 / 发布说明、待发布内容 / 风险、目标分支与远端状态。
+	- [ ] 6.3 审计摘要随 Review / 完成汇报给出并写明「尚未触发 release，需用户确认」；获得用户确认前不得 push / 打 tag / dispatch / 运行发布脚本；不得 `--no-verify`、绕过 Environment / 分支保护 / 必需检查 / 审批门禁或自动批准。
 
 ## 反模式
 
@@ -50,6 +55,8 @@ metadata:
 - 遇到 `pnpm-lock.yaml` 冲突时使用 `git pull --rebase`，导致冲突无法解决。
 - 试图手动编辑 lockfile 解决冲突，引入不可预知的依赖损坏。
 - 拆出的提交无法独立验证（后一个 commit 依赖前一个尚未提交的改动）。
+- 未完成 git log 审计或未取得用户明确 release 确认就 push / 触发发布，或把概括授权当 release 授权。
+- 自动 push / 自动批准 / 绕过保护或 Environment 触发自动 Release。
 
 ## 交付前检查
 
@@ -59,3 +66,5 @@ metadata:
 - [ ] 已识别无关改动和潜在冲突点。
 - [ ] 质量门状态清晰。
 - [ ] 如需提交消息，已明确交给 conventional-committer。
+- [ ] 涉及推送 / 发布时已完成 git log 审计并在用户明确确认前未触发 release（概括授权不替代）。
+- [ ] 汇报包含 git log 审计摘要与「尚未触发 release，需用户确认」状态（未涉及发布时写明不涉及）。

@@ -1,6 +1,7 @@
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import {
@@ -397,6 +398,22 @@ describe('check-routines CLI', () => {
         const result = checkRoutines()
         expect(result.ok).toBe(true)
         expect(result.templates.map((item) => item.name)).toEqual(['daily-ci', 'daily-scan', 'daily-todo', 'monthly-audit', 'weekly-audit'])
+    })
+
+    it('推送型共享模板包含发布确认与 git log 审计要求', () => {
+        const templatesDir = fileURLToPath(new URL('../routines', import.meta.url))
+        const catalog = loadRoutineTemplates(templatesDir)
+        expect(catalog.ok).toBe(true)
+        for (const name of ['daily-ci', 'daily-todo', 'daily-scan']) {
+            const body = catalog.templates.get(name)?.body ?? ''
+            expect(body).toContain('发布与推送触发门禁')
+            expect(body).toContain('git log 审计')
+            expect(body).toContain('预期版本')
+            expect(body).toContain('Breaking-Review')
+            expect(body).toContain('概括性授权')
+            expect(body).toContain('尚未触发 release，需用户确认')
+            expect(body).toContain('--no-verify')
+        }
     })
 
     it('runCli 支持 --json 与错误退出码', () => {

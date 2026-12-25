@@ -30,6 +30,7 @@ metadata:
 - 专项深度按改动面选择：单组件 / 局部样式 `quick`；页面 / 表单 / 表格 / 响应式 `standard`；排版 / 布局 / i18n / 主题 / 跨路由 `deep`。
 - 纯视觉回归（`toHaveScreenshot`）只证明“没漂移”，不算 UI 审计。
 - 项目覆盖写入 `.ai/overrides/skills/ui-validator.md`：等级、发版门禁、矩阵、命令、证据路径、组件库。
+- UI 审计通过不等于 release 授权；任何发版 / release / 发布触发须按 [standards/gates.md](../../standards/gates.md) §5 完成 git log 审计并取得用户明确人工确认（概括性授权不替代）。
 
 ## 工作流
 

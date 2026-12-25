@@ -1,6 +1,6 @@
 # 门禁与证据（gates）
 
-> 验证矩阵与阈值以 `skills/code-reviewer` 为唯一权威，命令选择见 `skills/quality-guardian`，项目命令与路径见项目 `AGENTS.md`。本文件只补它们不管的部分：最小充分原则、发布前安全门禁、产物证据、绕过判定。
+> 验证矩阵与阈值以 `skills/code-reviewer` 为唯一权威，命令选择见 `skills/quality-guardian`，项目命令与路径见项目 `AGENTS.md`。本文件只补它们不管的部分：最小充分原则、发布前安全门禁、发布触发与推送前审计、产物证据、绕过判定。
 
 ## 1 最小充分原则
 
@@ -69,3 +69,30 @@
 - 不允许用关闭校验的方式让门禁**通过**：跳过 hook、注释测试、长期关掉 frozen-lockfile。
 - 例外是**重建动作**：锁文件冲突后重新生成（`pnpm install --no-frozen-lockfile`，见 `skills/conventional-committer/references/commit-splitting.md`），以及环境不兼容时先修 hook 再提交——两者的目的都是让校验重新可信，而不是跳过它。
 - 同一问题的修复失败处理（何时转搜索优先、何时声明方案失败）以 `skills/full-stack-master` 的「失败自检」为准，本文件不复述阈值与动作。
+
+## 5 发布触发与推送前审计门禁
+
+> 本节是发布 / 推送触发的共同政策基线；`global/AGENTS.md` 声明核心原则，技能与 agent 在执行审查、提交、发布准备和完成汇报时按本节审计并停下请用户确认。
+
+### 5.1 发布触发必须人工确认
+
+- 触发动作：任何 release / 发布 / 发包 / 打 tag；推送可能触发自动发布的分支（`main`、`master`、`beta`、`release` 等）；`workflow_dispatch`；发布脚本（`semantic-release`、Changesets 等）或任何外部发布 / 部署触发。
+- 上述任一动作执行前必须取得用户**明确人工确认**；概括性授权（如“测试预发布流程”“修完推送”，若会触发发布）不足以替代 release 确认，必须单独展示影响、审计证据与风险并请求确认。
+- 未取得用户确认前不得 push、打 tag、dispatch、运行发布脚本或通过合并 / 自动合并触发 release；不得以自动批准替代人工确认。
+- 禁止 `--no-verify`、绕过 Environment / 分支保护 / 必需检查 / 审批门禁或自动批准。
+
+### 5.2 git log 审计清单（正式推送 / 触发 release 前必须执行并记录）
+
+正式推送或触发 release 前必须执行并记录 git log 审计，至少覆盖：
+
+1. **提交范围**：相对上一发布 tag / 基线（无 tag 时明确所用基线）的 `git log <base>..HEAD`（含短哈希、作者、日期、标题）。
+2. **类型与 breaking 标记**：每条 Conventional Commit 的 type / scope / 主题，以及 header `!`、footer `BREAKING CHANGE:`（禁用 `BREAKING-CHANGE:`）。
+3. **预期版本**：按提交类型、breaking 标记与项目发布链推断 major / minor / patch 或预发布版本，并注明推断依据。
+4. **Breaking-Review 来源核查**：只认用户本人确认并提供的人工确认记录；AI 自填、Review 要求补写、来源不明或无法对应最终树 / 最终消息的记录不得作为发布依据。
+5. **真实破坏面与迁移 / 发布说明**：diff 是否实际破坏公共契约（导出、API / 协议、配置项、数据格式），受影响范围、迁移路径与发布说明是否齐备。
+6. **待发布内容 / 风险**：质量门、安全门禁、产物冒烟结果、已知风险与未覆盖边界；目标分支与远端状态（ahead / behind、保护 / Environment、触发条件）。
+7. **审计记录**：保存审计摘要、结论与用户确认；获得用户确认前不得触发发布；确认仅对当次审计的提交范围、目标分支与版本有效，范围 / 分支 / 版本变化后重新审计并确认。
+
+### 5.3 Review / 完成汇报要求
+
+- Review、发布准备与完成汇报必须包含 **git log 审计摘要** 与 **「尚未触发 release，需用户确认」** 状态（不涉及推送 / 发布时写明不涉及）；不得只写「可发布 / 已准备发布」而省略确认状态。

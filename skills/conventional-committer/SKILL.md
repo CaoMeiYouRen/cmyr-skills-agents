@@ -31,8 +31,9 @@ metadata:
 - [ ] Step 4: 执行提交 (conditional)
 	- [ ] 4.1 只有在用户明确允许时才执行 git add / git commit。
 	- [ ] 4.2 提交后复查消息是否符合 commitlint 习惯。
-	- [ ] 4.3 若 husky hook 因旧版 Node 或工具链不兼容失败，先修 hook 本身；确无替代时需用户明确同意才可 `--no-verify`，并在交付说明里写明原因。
+	- [ ] 4.3 若 husky hook 因旧版 Node 或工具链不兼容失败，先修 hook 本身；不得使用 `--no-verify` 跳过，确无法修复时停止并上报用户。
 	- [ ] 4.4 依赖类批量修复统一使用中文格式：`chore(deps): xxx`，让提交消息能跨项目复用。
+	- [ ] 4.5 **发布与推送触发门禁**：提交后不自动 push；若用户要求推送或触发 release，先确认是否会触发自动发布，会触发或不确定时必须停下完成 git log 审计并取得用户明确人工确认；概括性授权不替代；禁止自动 push 触发自动 Release（见「发布与推送触发门禁」）。
 
 ## 多提交交付
 
@@ -107,6 +108,7 @@ metadata:
 4. 破坏性提交必须同时含 `Breaking-Review:` 与 `BREAKING CHANGE:` footer，且前者在前；缺少用户本人确认记录不得提交。
 5. 破坏性提交提交前必须通过自动检查（`!` / `BREAKING CHANGE:` / `BREAKING-CHANGE:` 命中与 `Breaking-Review:` 格式、位置均校验通过）；检查失败或缺少人工确认时不得提交。
 6. `Breaking-Review:` 是人工确认记录，只能由用户本人确认并提供（或明确认可其内容）；AI 不得自行填写、补写、代写、猜测或伪造记录（含确认人标识、日期、结论与迁移路径），也不得把「补 Breaking-Review 记录」当作自查修复项。
+7. 不自动 push；任何 release / 发布 / 发包 / 打 tag、可能触发自动发布的 push / `workflow_dispatch` / 发布脚本 / semantic-release / Changesets 等，执行前必须完成 git log 审计并取得用户明确人工确认；概括性授权不替代；未确认不得触发，不得 `--no-verify` 或绕过保护 / 审批。
 
 ### 示例
 
@@ -151,6 +153,14 @@ BREAKING CHANGE: 移除 { code, message, data } 包装，客户端需按新结�
 
 > 示例中的 `owner` 仅为格式示意，确认人标识以用户本人确认的值为准，不得默认套用；记录内容须由用户本人确认并提供。
 
+## 发布与推送触发门禁
+
+任何 release / 发布 / 发包 / 打 tag、推送可能触发自动发布的分支（`main`、`master`、`beta`、`release` 等）、`workflow_dispatch`、发布脚本、semantic-release、Changesets 等，执行前必须停下并取得用户明确人工确认；概括性授权（如“测试预发布流程”“修完推送”，若会触发发布）不足以替代 release 确认，必须单独展示影响并请求确认。
+
+- **推送 / 触发 release 前必须执行并记录 git log 审计**（完整清单见 [standards/gates.md](../../standards/gates.md) §5）：相对上一发布 tag / 基线的提交范围；每条 Conventional Commit 类型与 breaking 标记（`!` / `BREAKING CHANGE:`）；预期版本（major / minor / patch 或预发布）；AI 自填 `Breaking-Review:` 核查（只认用户本人确认并提供）；真实破坏面与迁移 / 发布说明；待发布内容 / 风险；目标分支与远端状态。
+- 审计证据与「尚未触发 release，需用户确认」状态必须随 Review / 完成汇报给出；用户明确确认前不得 push、打 tag、dispatch 或运行发布脚本；禁止自动 push 触发自动 Release。
+- 不得 `--no-verify`、绕过 Environment / 分支保护 / 必需检查 / 审批门禁或自动批准。
+
 ## 反模式
 
 - 不看 diff，直接用模糊消息如 update files。
@@ -160,6 +170,8 @@ BREAKING CHANGE: 移除 { code, message, data } 包装，客户端需按新结�
 - 破坏性提交未经用户本人确认就落库，或只写 `!` 而不写 `BREAKING CHANGE:` footer，或使用工具链不识别的 `BREAKING-CHANGE:`。
 - 跳过 `scripts/check-breaking-change.mjs` 自动检查，或未核对 `Breaking-Review:` 格式与位置就提交。
 - AI 自行填写、补写、代写、猜测或伪造 `Breaking-Review:`（含默认写 `owner`），或因 Review / 脚本报缺记录就自行补写绕过。
+- 未完成 git log 审计或未取得用户明确 release 确认就 push / 触发发布，或把“修完推送”“测试预发布流程”等概括授权当作 release 授权。
+- 自动 push / 自动批准 / 绕过保护或 Environment 触发自动 Release。
 - 主题或正文出现英文长句，违反默认简体中文约定。
 - 在主题里塞括号备注（如 `feat(api): 新增支付接口（兼容老逻辑）`），备注应沉到正文。
 - 多类型变更没有收敛主类型，导致 type 难以反映本次主体意图。
@@ -175,6 +187,8 @@ BREAKING CHANGE: 移除 { code, message, data } 包装，客户端需按新结�
 - [ ] 已自动扫描最终提交消息的 `!` / `BREAKING CHANGE:` / `BREAKING-CHANGE:` 命中。
 - [ ] 破坏性提交已由用户本人对最终树与最终提交消息确认，`Breaking-Review:` 内容由用户确认 / 提供（AI 未自行填写、补写或代写），格式与位置通过自动检查，`approved-with-migration` 已给迁移路径；检查失败时未提交。
 - [ ] 脚本报缺 `Breaking-Review:` 记录时未自行补写，已停止请用户确认或改为非破坏性实现 / 提交。
+- [ ] 未自动 push；若涉及推送 / release，已确认不会触发发布，或已执行并记录 git log 审计且停下等待用户明确确认（概括授权不算）。
+- [ ] 汇报包含 git log 审计摘要与「尚未触发 release，需用户确认」状态（未涉及发布时写明不涉及）。
 - [ ] 已说明任何未完成的质量风险。
 
 ## 维护者参考

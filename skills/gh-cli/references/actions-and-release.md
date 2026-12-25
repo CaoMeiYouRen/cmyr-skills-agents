@@ -31,8 +31,13 @@
 - 编辑: `gh release edit v1.0.0 --notes "updated"`
 - 删除: `gh release delete v1.0.0 --yes`
 
+## 发布触发门禁（release / workflow 写操作前）
+
+- 任何 release create / edit / upload / delete、`gh workflow run` / `workflow_dispatch`、`gh run rerun` 触发发布/生产工作流、可能触发自动发布的 push、发布脚本或 API 发布动作前，必须先按 [standards/gates.md](../../../standards/gates.md) §5 完成 git log 审计并向用户展示，取得用户明确人工确认；概括性授权（如“测试预发布流程”“修完推送”，若会触发发布）不替代。
+- 未确认前不得执行发布类命令；不得 `--no-verify`、绕过 Environment / 分支保护 / 必需检查 / 审批门禁或自动批准；汇报包含 git log 审计摘要与「尚未触发 release，需用户确认」状态。
+
 ## 自动化建议
 
 - 需要串联 run id 时，优先 JSON 输出并取关键字段。
-- 对 release/tag 相关命令，先确认目标 tag 是否已存在。
+- 对 release/tag 相关命令，先确认目标 tag 是否已存在，并完成发布触发门禁的 git log 审计与用户明确确认。
 - 删除 cache、release、asset 前先做一次 list/view 复核。
