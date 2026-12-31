@@ -14,7 +14,7 @@
 - **不要用官方 musl tarball 做多架构**：`linux-x64-musl` 有，`linux-arm64-musl` 没有；多架构只能走官方镜像（或自行编译）。
 - **Node 25+ 官方镜像不再内置 corepack，26+ 连 yarn 也没有**：镜像里要 pnpm 就显式装（`npm i -g pnpm@11`），别指望 `corepack enable`。
 - 钉 digest 保证可复现（`node:24.22.2-alpine3.23@sha256:…`）；tag 只到 major.minor 时看不出补丁，按 [runtime-cve-impact-check](../../security-guardian/references/runtime-cve-impact-check.md) 的方法换算真实版本。
-- Docker Hub 拉取受限时，`public.ecr.aws/docker/library/node` 是同一份镜像（同一 digest）。
+- Docker Hub 拉取受限时，使用已登录的 Docker Hub / docker.io 官方镜像（如 `docker.io/library/node:<version>-alpine<alpine>`）拉取或先完成 `docker login` 再重试，不使用其他公共镜像源替代。
 
 ### 1.2 Alpine / musl 与宿主内核
 
