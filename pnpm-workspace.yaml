@@ -45,6 +45,9 @@ overrides:
   source-map-js: ^1.2.2
   "@vitest/mocker": ^5.1.2
   postcss-selector-parser: ^6.1.5
+  glob@14: ^14.0.9
+  glob@15: ^15.0.3
+  minimatch@11: ^11.0.25
 onlyBuiltDependencies:
   - esbuild
   - nice-napi
